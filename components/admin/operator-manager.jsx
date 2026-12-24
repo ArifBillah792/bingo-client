@@ -1,9 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { ResourceManager } from "@/components/admin/resource-manager";
 import { FormField } from "@/components/auth/form-field";
 import { PasswordField } from "@/components/auth/password-field";
+import { RequestStatusBadge } from "@/components/requests/status-badges";
+import { Skeleton } from "@/components/ui/skeleton";
 import { editOperatorSchema, operatorSchema } from "@/lib/admin-schemas";
+import { useList } from "@/lib/use-list";
 
 // autoComplete="off" stops the browser from filling in the admin's own details
 function OperatorFields({ item, errors }) {
@@ -45,13 +49,35 @@ function OperatorFields({ item, errors }) {
   );
 }
 
-// Requests are built in Phase 5. Until then every operator has none.
-function OperatorWork() {
+// The newest requests of one operator. The statistics come in Phase 9.
+function OperatorWork({ operatorId }) {
+  const { loading, error, items, meta } = useList(`/admin/requests?operatorId=${operatorId}`);
+
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <section className="rounded-lg border border-dashed p-4">
-        <h3 className="font-medium">Assigned requests</h3>
-        <p className="mt-1 text-muted-foreground">No requests assigned yet.</p>
+    <div className="space-y-3">
+      <section className="rounded-lg border p-4">
+        <h3 className="font-medium">Assigned requests{meta ? ` (${meta.total})` : ""}</h3>
+        {loading ? (
+          <Skeleton className="mt-2 h-6" />
+        ) : error ? (
+          <p className="mt-1 text-destructive">{error}</p>
+        ) : items.length === 0 ? (
+          <p className="mt-1 text-muted-foreground">No requests assigned yet.</p>
+        ) : (
+          <ul className="mt-2 space-y-2">
+            {items.slice(0, 5).map((request) => (
+              <li key={request._id} className="flex flex-wrap items-center justify-between gap-2">
+                <Link
+                  href={`/admin/requests/${request._id}`}
+                  className="text-primary hover:underline"
+                >
+                  {request.requestNumber}
+                </Link>
+                <RequestStatusBadge status={request.status} />
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
       <section className="rounded-lg border border-dashed p-4">
         <h3 className="font-medium">Collection statistics</h3>
@@ -94,7 +120,7 @@ const resource = {
     ["Email", item.email],
     ["Phone", item.phone],
   ],
-  renderExtra: () => <OperatorWork />,
+  renderExtra: (item) => <OperatorWork operatorId={item._id} />,
 };
 
 export function OperatorManager() {

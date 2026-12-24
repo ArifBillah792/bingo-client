@@ -12,7 +12,10 @@ export function SidebarNav({ role, onNavigate }) {
   return (
     <nav aria-label="Dashboard" className="space-y-1">
       {dashboardLinks[role].map(({ href, label, icon: Icon }) => {
-        const isCurrent = pathname === href;
+        // A details page also marks its list. "/dashboard" is the start of every
+        // customer page, so that link must match exactly.
+        const isCurrent =
+          pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
         return (
           <Link
             key={href}

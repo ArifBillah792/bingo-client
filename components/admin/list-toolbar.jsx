@@ -10,14 +10,19 @@ const statusOptions = [
   ["inactive", "Inactive"],
 ];
 
-const sortOptions = [
+export const requestSortOptions = [
   ["newest", "Newest first"],
   ["oldest", "Oldest first"],
-  ["name", "Name A-Z"],
 ];
 
-// Search, status filter and sort above a list
-export function ListToolbar({ query, setFilter, placeholder }) {
+const defaultFilters = [
+  { name: "status", label: "Filter by status", options: statusOptions },
+  { name: "sort", label: "Sort by", options: [...requestSortOptions, ["name", "Name A-Z"]] },
+];
+
+// Search box and selects above a list.
+// filters: [{ name, label, options }], where name is the key in the query string
+export function ListToolbar({ query, setFilter, placeholder, filters = defaultFilters }) {
   const timer = useRef(null);
 
   // Wait until typing stops for 400 ms, so we do not call the API for every letter
@@ -28,27 +33,25 @@ export function ListToolbar({ query, setFilter, placeholder }) {
   }
 
   return (
-    <div className="grid gap-3 sm:grid-cols-[1fr_10rem_10rem]">
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
       <Input
         type="search"
         aria-label="Search"
         placeholder={placeholder}
         maxLength={100}
         onChange={handleSearch}
-        className="bg-card"
+        className="bg-card sm:w-auto sm:min-w-60 sm:flex-1"
       />
-      <NativeSelect
-        aria-label="Filter by status"
-        options={statusOptions}
-        value={query.status}
-        onChange={(event) => setFilter({ status: event.target.value })}
-      />
-      <NativeSelect
-        aria-label="Sort by"
-        options={sortOptions}
-        value={query.sort}
-        onChange={(event) => setFilter({ sort: event.target.value })}
-      />
+      {filters.map(({ name, label, options }) => (
+        <NativeSelect
+          key={name}
+          aria-label={label}
+          options={options}
+          value={query[name] ?? "all"}
+          onChange={(event) => setFilter({ [name]: event.target.value })}
+          className="sm:w-44"
+        />
+      ))}
     </div>
   );
 }

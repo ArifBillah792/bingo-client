@@ -8,10 +8,25 @@ import { uploadImage } from "@/lib/upload-image";
 
 // Uploads the image as soon as it is chosen. The form gets only the image URL,
 // through the hidden input. onUploading tells the form to wait before saving.
-export function ImageField({ name, label, defaultValue = "", error, onUploading }) {
+// onChange (optional) also gives the URL to a form that keeps its values in state.
+// canRemove shows a button to take an optional image away again.
+export function ImageField({
+  name,
+  label,
+  defaultValue = "",
+  error,
+  onUploading,
+  onChange,
+  canRemove = false,
+}) {
   const [url, setUrl] = useState(defaultValue);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
+
+  function changeUrl(newUrl) {
+    setUrl(newUrl);
+    onChange?.(newUrl);
+  }
 
   async function handleChange(event) {
     const file = event.target.files[0];
@@ -22,7 +37,7 @@ export function ImageField({ name, label, defaultValue = "", error, onUploading 
     setUploading(true);
     onUploading(true);
     try {
-      setUrl(await uploadImage(file));
+      changeUrl(await uploadImage(file));
     } catch (error) {
       setUploadError(error.message);
     } finally {
@@ -41,7 +56,8 @@ export function ImageField({ name, label, defaultValue = "", error, onUploading 
           {uploading ? (
             <LoaderCircle className="animate-spin" />
           ) : url ? (
-            <Image src={url} alt="Chosen image" fill sizes="80px" className="object-cover" />
+            // unoptimized: a Google photo comes from another host than ImgBB
+            <Image src={url} alt="Chosen image" fill unoptimized className="object-cover" />
           ) : (
             <ImagePlus />
           )}
@@ -60,6 +76,15 @@ export function ImageField({ name, label, defaultValue = "", error, onUploading 
           <p id={`${name}-help`} role="status" className="text-xs text-muted-foreground">
             {uploading ? "Uploading image..." : "JPG, PNG or WebP, up to 5 MB"}
           </p>
+          {canRemove && url && !uploading && (
+            <button
+              type="button"
+              onClick={() => changeUrl("")}
+              className="text-sm font-medium text-destructive hover:underline"
+            >
+              Remove image
+            </button>
+          )}
         </div>
       </div>
       <input type="hidden" name={name} value={url} />

@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 
-// Read only for now. Editing comes with the dashboards.
+// Read only. Operators and admins use it, customers have profile-form.jsx.
 export function ProfileCard({ user }) {
   const rows = [
     ["Full name", user.name],

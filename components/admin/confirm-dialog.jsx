@@ -13,7 +13,14 @@ import {
 import { Button } from "@/components/ui/button";
 
 // Asks before a risky action. onConfirm does the work, and an error stays in the dialog.
-export function ConfirmDialog({ title, description, confirmLabel, onConfirm, onClose }) {
+export function ConfirmDialog({
+  title,
+  description,
+  confirmLabel,
+  closeLabel = "Cancel",
+  onConfirm,
+  onClose,
+}) {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState(null);
 
@@ -38,7 +45,7 @@ export function ConfirmDialog({ title, description, confirmLabel, onConfirm, onC
         <FormMessage message={message} />
         <AlertDialogFooter>
           <Button variant="outline" onClick={onClose} disabled={pending}>
-            Cancel
+            {closeLabel}
           </Button>
           <Button variant="destructive" onClick={handleConfirm} disabled={pending}>
             {pending ? "Please wait..." : confirmLabel}

@@ -1,30 +1,23 @@
-import { Truck } from "@/components/illustrations/truck";
-import { LinkButton } from "@/components/link-button";
-import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState, LoadError } from "@/components/public/load-states";
+import { RequestForm } from "@/components/requests/request-form";
+import { getAreas, getCategories } from "@/lib/public-api";
 import { requireRole } from "@/lib/session";
 
 export const metadata = { title: "Request pickup" };
 
-// Placeholder. The request form replaces it in Phase 5.
 export default async function RequestPickupPage() {
-  await requireRole("customer");
+  const user = await requireRole("customer");
+  const [categories, areas] = await Promise.all([getCategories(), getAreas()]);
 
-  return (
-    <>
-      <h1 className="text-2xl font-bold">Request pickup</h1>
-      <Card className="mt-6">
-        <CardContent className="flex flex-col items-center py-10 text-center">
-          <Truck className="w-48" />
-          <h2 className="mt-6 text-xl font-bold">The pickup form is almost ready</h2>
-          <p className="mt-2 max-w-md text-base text-muted-foreground">
-            Soon you can choose your waste, address and pickup time here. Until then, see what we
-            collect and what it costs.
-          </p>
-          <LinkButton href="/waste-categories" size="lg" className="mt-6">
-            See waste categories
-          </LinkButton>
-        </CardContent>
-      </Card>
-    </>
-  );
+  // null means that the API failed
+  if (!categories || !areas) return <LoadError what="pickup form" />;
+  if (categories.length === 0 || areas.length === 0) {
+    return (
+      <EmptyState
+        title="Pickups are not open yet"
+        text="We are still preparing our service. Please come back soon."
+      />
+    );
+  }
+  return <RequestForm categories={categories} areas={areas} needsPhone={!user.phone} />;
 }
