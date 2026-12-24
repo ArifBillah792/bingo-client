@@ -126,6 +126,7 @@ export function ResourceManager({ resource }) {
           item={dialog.item}
           rows={resource.getDetails(dialog.item)}
           image={resource.renderImage?.(dialog.item)}
+          extra={resource.renderExtra?.(dialog.item)}
           onClose={closeDialog}
         />
       )}

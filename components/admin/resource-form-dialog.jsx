@@ -23,7 +23,7 @@ const statusOptions = [
 
 // One form dialog for create and edit. With an item it edits, without one it creates.
 export function ResourceFormDialog({ resource, item, onClose, onSaved }) {
-  const { path, singular, schema, Fields } = resource;
+  const { path, singular, schema, editSchema, editText, Fields } = resource;
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -34,7 +34,7 @@ export function ResourceFormDialog({ resource, item, onClose, onSaved }) {
     setMessage(null);
 
     // Editing has no status field. Status changes from the table, which asks first.
-    const formSchema = item ? schema.omit({ isActive: true }) : schema;
+    const formSchema = item ? (editSchema ?? schema.omit({ isActive: true })) : schema;
     const result = formSchema.safeParse(Object.fromEntries(new FormData(event.currentTarget)));
     if (!result.success) {
       setErrors(z.flattenError(result.error).fieldErrors);
@@ -63,7 +63,9 @@ export function ResourceFormDialog({ resource, item, onClose, onSaved }) {
             {item ? "Edit" : "Add"} {singular}
           </DialogTitle>
           <DialogDescription>
-            {item ? "Old requests keep the details they were made with." : "All fields are required."}
+            {item
+              ? (editText ?? "Old requests keep the details they were made with.")
+              : "All fields are required."}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} noValidate className="space-y-5">

@@ -9,8 +9,8 @@ import {
 
 const formatDate = (value) => new Date(value).toLocaleDateString("en-GB", { dateStyle: "medium" });
 
-// Read-only details. rows: [[label, value], ...], image is optional.
-export function DetailsDialog({ item, rows, image, onClose }) {
+// Read-only details. rows: [[label, value], ...]. image and extra are optional.
+export function DetailsDialog({ item, rows, image, extra, onClose }) {
   const allRows = [
     ...rows,
     ["Status", <StatusBadge key="status" isActive={item.isActive} />],
@@ -34,6 +34,7 @@ export function DetailsDialog({ item, rows, image, onClose }) {
             </div>
           ))}
         </dl>
+        {extra}
       </DialogContent>
     </Dialog>
   );
