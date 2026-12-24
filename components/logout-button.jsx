@@ -26,13 +26,14 @@ export function LogoutButton() {
   }
 
   return (
-    <div>
-      <Button variant="outline" size="lg" onClick={handleLogout} disabled={pending}>
+    <div className="relative">
+      <Button variant="outline" onClick={handleLogout} disabled={pending}>
         <LogOut />
-        {pending ? "Logging out..." : "Log out"}
+        {/* On phones only the icon is visible, but screen readers get the text */}
+        <span className="sr-only sm:not-sr-only">{pending ? "Logging out..." : "Log out"}</span>
       </Button>
       {failed && (
-        <p role="alert" className="mt-2 text-sm text-destructive">
+        <p role="alert" className="absolute top-full right-0 z-10 mt-2 w-56 rounded-lg border bg-card p-3 text-sm text-destructive">
           Could not log you out. Please try again.
         </p>
       )}

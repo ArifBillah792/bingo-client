@@ -11,6 +11,10 @@ const nextConfig = {
       },
     ];
   },
+  // next/image may only load images from ImgBB, our image host
+  images: {
+    remotePatterns: [new URL("https://i.ibb.co/**")],
+  },
   turbopack: {
     rules: {
       "*.css": {
