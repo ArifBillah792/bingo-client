@@ -4,8 +4,9 @@ import { useState } from "react";
 import { FormMessage } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { withNext } from "@/lib/roles";
 
-export function GoogleButton() {
+export function GoogleButton({ next }) {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState(null);
 
@@ -14,11 +15,11 @@ export function GoogleButton() {
     setMessage(null);
     try {
       // On success this opens Google. Google then returns to Express, and
-      // Express returns to /login, which redirects by role.
+      // Express returns to /login, which redirects by role and next.
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/login",
-        errorCallbackURL: "/login",
+        callbackURL: withNext("/login", next),
+        errorCallbackURL: withNext("/login", next),
       });
       if (error) throw error;
     } catch {

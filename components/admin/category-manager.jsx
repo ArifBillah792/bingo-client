@@ -6,8 +6,7 @@ import { ResourceManager } from "@/components/admin/resource-manager";
 import { TextareaField } from "@/components/admin/textarea-field";
 import { FormField } from "@/components/auth/form-field";
 import { categorySchema } from "@/lib/admin-schemas";
-
-const formatPrice = (price) => `৳${price.toFixed(2)}`;
+import { formatPrice } from "@/lib/format";
 
 function CategoryFields({ item, errors, onUploading }) {
   return (

@@ -1,33 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { authClient } from "@/lib/auth-client";
+import { useLogout } from "@/lib/use-logout";
 
 export function LogoutButton() {
-  const router = useRouter();
-  const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  async function handleLogout() {
-    setPending(true);
-    setFailed(false);
-    try {
-      const { error } = await authClient.signOut();
-      if (error) throw error;
-      router.replace("/login");
-      router.refresh(); // forget pages saved for the old user
-    } catch {
-      setFailed(true);
-      setPending(false);
-    }
-  }
+  const { logout, pending, failed } = useLogout();
 
   return (
     <div className="relative">
-      <Button variant="outline" onClick={handleLogout} disabled={pending}>
+      <Button variant="outline" onClick={logout} disabled={pending}>
         <LogOut />
         {/* On phones only the icon is visible, but screen readers get the text */}
         <span className="sr-only sm:not-sr-only">{pending ? "Logging out..." : "Log out"}</span>

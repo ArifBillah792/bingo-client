@@ -77,3 +77,14 @@
     cursor: pointer;
   }
 }
+
+/* The truck in the hero arrives once when the page opens */
+@theme {
+  --animate-drive-in: drive-in 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes drive-in {
+    from {
+      transform: translateX(-900px);
+    }
+  }
+}

@@ -10,9 +10,9 @@ import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { loginSchema } from "@/lib/auth-schemas";
-import { dashboardPaths } from "@/lib/roles";
+import { getLandingPath } from "@/lib/roles";
 
-export function LoginForm({ initialError }) {
+export function LoginForm({ initialError, next }) {
   const router = useRouter();
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState(
@@ -39,8 +39,8 @@ export function LoginForm({ initialError }) {
 
       // Ask Express for the role, using the JWT
       const { data: user } = await apiFetch("/me");
-      setMessage({ type: "success", text: "Logged in. Opening your dashboard..." });
-      router.replace(dashboardPaths[user.role]);
+      setMessage({ type: "success", text: "Logged in. Opening your page..." });
+      router.replace(getLandingPath(user.role, next));
     } catch (error) {
       setMessage({ type: "error", text: error.message });
       setPending(false);

@@ -9,9 +9,9 @@ import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { registerSchema } from "@/lib/auth-schemas";
-import { dashboardPaths } from "@/lib/roles";
+import { getLandingPath } from "@/lib/roles";
 
-export function RegisterForm() {
+export function RegisterForm({ next }) {
   const router = useRouter();
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState(null);
@@ -35,9 +35,9 @@ export function RegisterForm() {
       const { error } = await authClient.signUp.email(result.data);
       if (error) throw new Error(error.message || "Could not create your account. Please try again.");
 
-      setMessage({ type: "success", text: "Account created. Opening your dashboard..." });
+      setMessage({ type: "success", text: "Account created. Opening your page..." });
       // Public sign-up always creates a customer
-      router.replace(dashboardPaths.customer);
+      router.replace(getLandingPath("customer", next));
     } catch (error) {
       setMessage({ type: "error", text: error.message });
       setPending(false);
