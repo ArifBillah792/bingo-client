@@ -12,11 +12,11 @@ import { authClient } from "@/lib/auth-client";
 import { loginSchema } from "@/lib/auth-schemas";
 import { dashboardPaths } from "@/lib/roles";
 
-export function LoginForm({ googleError }) {
+export function LoginForm({ initialError }) {
   const router = useRouter();
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState(
-    googleError ? { type: "error", text: googleError } : null
+    initialError ? { type: "error", text: initialError } : null
   );
   const [pending, setPending] = useState(false);
 
