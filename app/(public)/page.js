@@ -9,6 +9,7 @@ import { StreetScene } from "@/components/illustrations/street-scene";
 import { LinkButton } from "@/components/link-button";
 import { CategoryCard, cardGridClass } from "@/components/public/category-card";
 import { CategoryGrid } from "@/components/public/category-grid";
+import { PauseOffScreen } from "@/components/public/pause-off-screen";
 import { RequestPickupButton } from "@/components/public/request-pickup-button";
 import { Container, Section, SectionHeading } from "@/components/public/section";
 
@@ -47,7 +48,9 @@ export default function HomePage() {
             </div>
           </div>
         </Container>
-        <StreetScene className="block h-60 w-full sm:h-72 lg:h-88" />
+        <PauseOffScreen>
+          <StreetScene className="block h-60 w-full sm:h-72 lg:h-88" />
+        </PauseOffScreen>
       </section>
 
       <Section>

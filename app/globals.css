@@ -78,13 +78,244 @@
   }
 }
 
-/* The truck in the hero arrives once when the page opens */
-@theme {
-  --animate-drive-in: drive-in 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+/*
+  Hero street scene. Every part uses the same 15 second timeline:
+    0-28%   the truck drives in          33-51%  the bins hop, one after another
+    28-55%  the truck stands still       55-80%  the truck drives away
+    80-100% the empty street moves back to its start position
+  Phones show less of the street, so they have their own drive, wheel and pan steps (see below).
+  Only transform is animated. With reduced motion none of this runs, so the still picture shows.
+*/
+.scene-spokes {
+  display: none;
+}
 
-  @keyframes drive-in {
-    from {
-      transform: translateX(-900px);
+/* Road lines of the inner page headers: 36px line, 28px gap. One 64px step wider than the page. */
+.scene-road {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  width: calc(100% + 64px);
+  height: 3px;
+  background: repeating-linear-gradient(to right, var(--background) 0 36px, transparent 36px 64px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene-spokes {
+    display: inline;
+  }
+  .scene-far,
+  .scene-near,
+  .scene-ground {
+    animation: scene-pan 15s ease-in-out infinite;
+  }
+  .scene-far {
+    --pan: 24px;
+  }
+  .scene-near {
+    --pan: 48px;
+  }
+  .scene-ground {
+    --pan: 80px;
+  }
+  .scene-truck {
+    animation: scene-drive 15s infinite;
+  }
+  .scene-truck-body {
+    animation: scene-bounce 15s ease-in-out infinite;
+  }
+  .scene-wheel {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: scene-wheel 15s infinite;
+  }
+  .scene-bin {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: scene-hop 15s ease-in-out infinite;
+  }
+
+  /* Phones: a shorter drive, so the street is empty for less than 2 seconds */
+  @media (max-width: 639px) {
+    .scene-far,
+    .scene-near,
+    .scene-ground {
+      animation: scene-pan-phone 13s ease-in-out infinite;
     }
+    .scene-far {
+      --pan: 12px;
+    }
+    .scene-near {
+      --pan: 24px;
+    }
+    .scene-ground {
+      --pan: 40px;
+    }
+    .scene-truck {
+      animation: scene-drive-phone 13s infinite;
+    }
+    .scene-wheel {
+      animation: scene-wheel-phone 13s infinite;
+    }
+    .scene-truck-body,
+    .scene-bin {
+      animation-duration: 13s;
+    }
+  }
+
+  /* Inner page headers: the truck stays, the road lines move. Wheel and road speed match. */
+  .scene-road {
+    animation: scene-road 1.2s linear infinite;
+  }
+  .header-scene .scene-wheel {
+    animation: scene-turn 1.8s linear infinite;
+  }
+  .header-scene .scene-truck-body {
+    animation: scene-idle 0.6s ease-in-out infinite alternate;
+  }
+  @media (min-width: 768px) {
+    .header-scene .scene-wheel {
+      animation-duration: 2.6s;
+    }
+  }
+
+  /* Set by PauseOffScreen. Keep this rule last. */
+  [data-paused="true"] [class^="scene-"] {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes scene-pan {
+  0%,
+  100% {
+    transform: translateX(var(--pan));
+  }
+  28%,
+  55% {
+    transform: translateX(0);
+  }
+  80% {
+    transform: translateX(calc(var(--pan) * -1));
+  }
+}
+
+/* The truck slows down to stop, and speeds up slowly to leave */
+@keyframes scene-drive {
+  0% {
+    transform: translateX(-900px);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+  }
+  28%,
+  55% {
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  80%,
+  100% {
+    transform: translateX(960px);
+  }
+}
+
+/* Same speed curve as the truck. One turn is 138px of road (2 x pi x 22). */
+@keyframes scene-wheel {
+  0% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+  }
+  28%,
+  55% {
+    transform: rotate(2552deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  80%,
+  100% {
+    transform: rotate(5260deg);
+  }
+}
+
+@keyframes scene-bounce {
+  0%, 6%, 12%, 18%, 24%, 58%, 64%, 70%, 76%, 82%, 88%, 94%, 100% {
+    transform: translateY(0);
+  }
+  3%, 9%, 15%, 21%, 61%, 67%, 73%, 79%, 85%, 91% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes scene-hop {
+  0%, 33%, 38%, 41%, 100% {
+    transform: translateY(0);
+  }
+  35.5% {
+    transform: translateY(-14px) rotate(-5deg);
+  }
+  39.5% {
+    transform: translateY(-3px);
+  }
+}
+
+/* Phone versions: the truck leaves until 95%, and the street moves back from 89% */
+@keyframes scene-pan-phone {
+  0%,
+  100% {
+    transform: translateX(var(--pan));
+  }
+  28%,
+  55% {
+    transform: translateX(0);
+  }
+  89% {
+    transform: translateX(calc(var(--pan) * -1));
+  }
+}
+
+@keyframes scene-drive-phone {
+  0% {
+    transform: translateX(-560px);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+  }
+  28%,
+  55% {
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  95%,
+  100% {
+    transform: translateX(700px);
+  }
+}
+
+@keyframes scene-wheel-phone {
+  0% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+  }
+  28%,
+  55% {
+    transform: rotate(1563deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  95%,
+  100% {
+    transform: rotate(3490deg);
+  }
+}
+
+/* Inner page headers */
+@keyframes scene-road {
+  to {
+    transform: translateX(-64px);
+  }
+}
+
+@keyframes scene-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes scene-idle {
+  to {
+    transform: translateY(-1.5px);
   }
 }

@@ -4,13 +4,17 @@ import { TruckShape } from "@/components/illustrations/truck";
 // Original BinGo artwork: a Dhaka street. All buildings stand on the line y = 296.
 const GROUND = 296;
 
+// The first and last building of each list are outside the picture. They fill the edges when the scene moves.
 const farBuildings = [
+  [-110, 104, 180],
   [0, 120, 150], [130, 90, 205], [232, 130, 130], [380, 100, 190], [500, 120, 235], [636, 90, 165],
   [742, 130, 215], [890, 100, 145], [1006, 120, 225], [1140, 90, 170], [1244, 110, 205], [1366, 90, 140],
+  [1462, 100, 190],
 ];
 
 // x, width, height, wall color, window color
 const nearBuildings = [
+  [-124, 116, 134, "#FFFFFF", "#15803D"],
   [40, 130, 158, "#F7F9F2", "#15803D"],
   [196, 104, 112, "#15803D", "#FFC93C"],
   [326, 124, 184, "#FFFFFF", "#14251C"],
@@ -19,6 +23,7 @@ const nearBuildings = [
   [976, 100, 120, "#15803D", "#FFC93C"],
   [1102, 134, 192, "#F7F9F2", "#14251C"],
   [1262, 120, 138, "#FFFFFF", "#15803D"],
+  [1446, 116, 160, "#F7F9F2", "#15803D"],
 ];
 
 function Building({ x, width, height, wall, glass }) {
@@ -71,31 +76,41 @@ export function StreetScene({ className }) {
       aria-label="A BinGo truck on a city street, next to three recycling bins"
       className={className}
     >
-      {farBuildings.map(([x, width, height]) => (
-        <rect key={x} x={x} y={GROUND - height} width={width} height={height} fill="#F2B51D" />
-      ))}
-      {nearBuildings.map(([x, width, height, wall, glass]) => (
-        <Building key={x} x={x} width={width} height={height} wall={wall} glass={glass} />
-      ))}
-      {[18, 312, 610, 800, 1088, 1250, 1414].map((x) => (
-        <Tree key={x} x={x} />
-      ))}
+      {/* The scene-* classes are in globals.css. Layers that are further away move less. */}
+      <g className="scene-far">
+        {farBuildings.map(([x, width, height]) => (
+          <rect key={x} x={x} y={GROUND - height} width={width} height={height} fill="#F2B51D" />
+        ))}
+      </g>
+      <g className="scene-near">
+        {nearBuildings.map(([x, width, height, wall, glass]) => (
+          <Building key={x} x={x} width={width} height={height} wall={wall} glass={glass} />
+        ))}
+      </g>
 
-      {/* Pavement and road */}
-      <rect y={GROUND} width="1440" height="12" fill="#DDE5DA" />
-      <rect y={GROUND + 12} width="1440" height="42" fill="#14251C" />
-      <path d="M0 338h1440" stroke="#FFC93C" strokeWidth="4" strokeDasharray="36 28" />
+      {/* Everything that stands on the ground moves together with the road */}
+      <g className="scene-ground">
+        {[18, 312, 610, 800, 1088, 1250, 1414].map((x) => (
+          <Tree key={x} x={x} />
+        ))}
 
-      {[["#15803D", "#FFFFFF"], ["#14251C", "#FFC93C"], ["#C62828", "#FFFFFF"]].map(([color, symbol], index) => (
-        <g key={color} transform={`translate(${822 + index * 54} 238)`}>
-          <BinShape color={color} symbol={symbol} />
-        </g>
-      ))}
+        {/* Pavement and road, wider than the picture on both sides */}
+        <rect x="-192" y={GROUND} width="1824" height="12" fill="#DDE5DA" />
+        <rect x="-192" y={GROUND + 12} width="1824" height="42" fill="#14251C" />
+        <path d="M-192 338h1824" stroke="#FFC93C" strokeWidth="4" strokeDasharray="36 28" />
+
+        {[["#15803D", "#FFFFFF"], ["#14251C", "#FFC93C"], ["#C62828", "#FFFFFF"]].map(([color, symbol], index) => (
+          <g key={color} transform={`translate(${822 + index * 54} 238)`}>
+            <g className="scene-bin" style={{ animationDelay: `${index * 0.6}s` }}>
+              <BinShape color={color} symbol={symbol} />
+            </g>
+          </g>
+        ))}
+      </g>
 
       <g transform="translate(500 166)">
-        {/* drive-in is in globals.css */}
-        <g className="motion-safe:animate-drive-in">
-          <TruckShape />
+        <g className="scene-truck">
+          <TruckShape animated />
         </g>
       </g>
     </svg>
