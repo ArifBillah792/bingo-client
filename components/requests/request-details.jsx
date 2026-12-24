@@ -113,7 +113,7 @@ function WasteItem({ item }) {
 }
 
 // Shown until the request is loaded, or when it cannot be loaded
-export function RequestLoadState({ error, onRetry, listPath }) {
+export function RequestLoadState({ error, onRetry, listPath, backLabel = "Back to requests" }) {
   if (!error) {
     return (
       <div role="status" aria-label="Loading" className="space-y-5">
@@ -131,7 +131,7 @@ export function RequestLoadState({ error, onRetry, listPath }) {
           Try again
         </Button>
         <Link href={listPath} className="self-center text-primary hover:underline">
-          Back to requests
+          {backLabel}
         </Link>
       </div>
     </div>

@@ -8,7 +8,7 @@ import { FormField } from "@/components/auth/form-field";
 import { ActionDialog } from "@/components/requests/action-dialog";
 import { Label } from "@/components/ui/label";
 import { formatPrice, formatWeight } from "@/lib/format";
-import { getItemFee, getToday, getTotalFee, isSlotOver, pickupSlots } from "@/lib/pickup";
+import { getItemFee, getToday, getTotalFee, isSlotOver, minPayment, pickupSlots } from "@/lib/pickup";
 import { actualWeightSchema, scheduleSchema } from "@/lib/request-schemas";
 
 // The three steps of an operator. Each dialog checks the form and gives clean values to onSave.
@@ -74,6 +74,11 @@ export function CollectDialog({ items, onSave, onClose }) {
     if (Object.keys(newErrors).length > 0) throw new Error("Check the weights above");
     if (cleanWeights.every((item) => item.actualWeight === 0)) {
       throw new Error("The total weight must be above 0");
+    }
+    if (previewFee < minPayment) {
+      throw new Error(
+        `The final fee is ${formatPrice(previewFee)}, but an online payment must be at least ${formatPrice(minPayment)}. Check the weights. If they are right, ask an admin to cancel the request.`
+      );
     }
 
     // Empty optional fields are not sent

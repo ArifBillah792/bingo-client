@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
+import { getTotalFee, minPayment } from "@/lib/pickup";
 import { phoneSchema, pickupSchema, quantitySchema } from "@/lib/request-schemas";
 import { cn } from "@/lib/utils";
 
@@ -123,6 +124,20 @@ export function RequestForm({ categories, areas, needsPhone }) {
       for (const item of items) {
         const itemErrors = getErrors(quantitySchema, item);
         if (Object.keys(itemErrors).length > 0) newErrors[item.category._id] = itemErrors;
+      }
+      const fee = getTotalFee(
+        items.map((item) => ({
+          weight: Number(item.estimatedWeight),
+          unitPrice: item.category.pricePerKg,
+        }))
+      );
+      if (Object.keys(newErrors).length === 0 && fee < minPayment) {
+        setErrors({});
+        setMessage({
+          type: "error",
+          text: `The estimated fee is ${formatPrice(fee)}, but an online payment must be at least ${formatPrice(minPayment)}. Add more waste to continue.`,
+        });
+        return false;
       }
     }
     // Step 3 is checked again before sending, because time may have passed since then

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { TextareaField } from "@/components/admin/textarea-field";
 import { FormMessage } from "@/components/auth/form-message";
+import { AdminPayments } from "@/components/payments/admin-payments";
 import { ActionDialog } from "@/components/requests/action-dialog";
 import { AssignDialog } from "@/components/requests/assign-dialog";
 import {
@@ -75,6 +76,8 @@ export function AdminRequest({ id }) {
       </div>
       <RequestDetails request={request} listPath={listPath} actions={actions}>
         <CustomerSection customer={request.customer} />
+        {/* finalFee exists only after collection. Before that nobody can pay. */}
+        {request.finalFee !== undefined && <AdminPayments requestId={id} />}
       </RequestDetails>
 
       {dialog === "approve" && (

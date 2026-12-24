@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { FormMessage } from "@/components/auth/form-message";
+import { PaymentSection } from "@/components/payments/payment-section";
 import { RequestDetails, RequestLoadState } from "@/components/requests/request-details";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
@@ -46,7 +47,9 @@ export function CustomerRequest({ id }) {
             </Button>
           )
         }
-      />
+      >
+        {request.status === "AWAITING_PAYMENT" && <PaymentSection request={request} />}
+      </RequestDetails>
       {confirming && (
         <ConfirmDialog
           title={`Cancel ${request.requestNumber}?`}
