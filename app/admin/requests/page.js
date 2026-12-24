@@ -5,5 +5,5 @@ export const metadata = { title: "Collection requests" };
 
 export default async function AdminRequestsPage() {
   await requireRole("admin");
-  return <RequestList isAdmin />;
+  return <RequestList role="admin" />;
 }

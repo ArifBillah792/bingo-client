@@ -47,8 +47,9 @@ export function ActionDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
-          <FormMessage message={message} />
           {children}
+          {/* Near the button, so it is visible in a long form too */}
+          <FormMessage message={message} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
               Close

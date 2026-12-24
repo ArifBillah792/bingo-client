@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatDate, formatDay, formatPrice } from "@/lib/format";
+import { formatDate, formatDay, formatPrice, formatWeight } from "@/lib/format";
 import { requestPickupPath } from "@/lib/roles";
 import { paymentStatuses, requestStatuses, toOptions } from "@/lib/request-status";
 import { useList } from "@/lib/use-list";
@@ -32,8 +32,42 @@ const paymentFilter = {
   options: [["all", "All payments"], ...toOptions(paymentStatuses)],
 };
 
-const customerFilters = [statusFilter, sortFilter];
-const adminFilters = [statusFilter, paymentFilter, sortFilter];
+// An operator gets a request only after it was approved
+const operatorStatusFilter = {
+  ...statusFilter,
+  options: statusFilter.options.filter(([value]) => value !== "REQUESTED"),
+};
+
+// What is different in the list of each role
+const views = {
+  customer: {
+    apiPath: "/requests",
+    pagePath: "/dashboard/requests",
+    title: "My requests",
+    text: "All your pickups and how far they are.",
+    placeholder: "Search by request number",
+    filters: [statusFilter, sortFilter],
+    emptyText: "No requests yet. Request your first pickup.",
+  },
+  operator: {
+    apiPath: "/operator/requests",
+    pagePath: "/operator/requests",
+    title: "Assigned requests",
+    text: "The pickups that our team gave to you.",
+    placeholder: "Search by number, customer or address",
+    filters: [operatorStatusFilter, sortFilter],
+    emptyText: "No requests yet. You see them here when an admin gives you one.",
+  },
+  admin: {
+    apiPath: "/admin/requests",
+    pagePath: "/admin/requests",
+    title: "Collection requests",
+    text: "Check new requests and give them to an operator.",
+    placeholder: "Search by number or customer name",
+    filters: [statusFilter, paymentFilter, sortFilter],
+    emptyText: "No requests yet. New ones from customers appear here.",
+  },
+};
 
 function RequestTable({ items, pagePath, isAdmin }) {
   return (
@@ -101,33 +135,90 @@ function RequestTable({ items, pagePath, isAdmin }) {
   );
 }
 
-// The request list of customers and admins. The API decides which requests are in it.
-export function RequestList({ isAdmin = false }) {
-  const list = useList(isAdmin ? "/admin/requests" : "/requests");
+// Operators need the address, date and weight of every pickup. On phones, where there
+// is no room for more columns, everything is in the first one.
+function OperatorTable({ items, pagePath }) {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Request</TableHead>
+          <TableHead className="hidden md:table-cell">Pickup address</TableHead>
+          <TableHead className="hidden md:table-cell">Preferred pickup</TableHead>
+          <TableHead className="hidden md:table-cell">Waste</TableHead>
+          <TableHead>Status</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {items.map((request) => {
+          const { address, areaName, preferredDate, preferredSlot } = request.pickup;
+          const waste = request.items.map((item) => item.categoryName).join(", ");
+          // toFixed and Number remove small errors like 0.30000000000000004
+          const weight = Number(
+            request.items.reduce((sum, item) => sum + item.estimatedWeight, 0).toFixed(2)
+          );
+          return (
+            <TableRow key={request._id}>
+              <TableCell className="whitespace-normal">
+                <Link
+                  href={`${pagePath}/${request._id}`}
+                  className="font-medium whitespace-nowrap text-primary hover:underline"
+                >
+                  {request.requestNumber}
+                </Link>
+                <p className="wrap-anywhere">{request.customer.name}</p>
+                <div className="space-y-1 text-muted-foreground md:hidden">
+                  <p className="wrap-anywhere">{`${address}, ${areaName}`}</p>
+                  <p>{`${formatDay(preferredDate)}, ${preferredSlot}`}</p>
+                  <p className="wrap-anywhere">{`${waste} (about ${formatWeight(weight)})`}</p>
+                </div>
+              </TableCell>
+              <TableCell className="hidden whitespace-normal wrap-anywhere md:table-cell">
+                {address}
+                <p className="text-muted-foreground">{areaName}</p>
+              </TableCell>
+              <TableCell className="hidden md:table-cell">
+                {formatDay(preferredDate)}
+                <p className="text-muted-foreground">{preferredSlot}</p>
+              </TableCell>
+              <TableCell className="hidden whitespace-normal wrap-anywhere md:table-cell">
+                {waste}
+                <p className="text-muted-foreground">About {formatWeight(weight)}</p>
+              </TableCell>
+              <TableCell>
+                <RequestStatusBadge status={request.status} />
+              </TableCell>
+            </TableRow>
+          );
+        })}
+      </TableBody>
+    </Table>
+  );
+}
+
+// The request list of all three roles. The API decides which requests are in it.
+export function RequestList({ role }) {
+  const view = views[role];
+  const list = useList(view.apiPath);
   const { search, status, paymentStatus = "all" } = list.query;
   const isFiltered = search !== "" || status !== "all" || paymentStatus !== "all";
+  const ListTable = role === "operator" ? OperatorTable : RequestTable;
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">
-            {isAdmin ? "Collection requests" : "My requests"}
-          </h1>
-          <p className="mt-1 text-muted-foreground">
-            {isAdmin
-              ? "Check new requests and give them to an operator."
-              : "All your pickups and how far they are."}
-          </p>
+          <h1 className="text-2xl font-bold sm:text-3xl">{view.title}</h1>
+          <p className="mt-1 text-muted-foreground">{view.text}</p>
         </div>
-        {!isAdmin && <LinkButton href={requestPickupPath}>Request pickup</LinkButton>}
+        {role === "customer" && <LinkButton href={requestPickupPath}>Request pickup</LinkButton>}
       </div>
 
       <ListToolbar
         query={list.query}
         setFilter={list.setFilter}
-        placeholder={isAdmin ? "Search by number or customer name" : "Search by request number"}
-        filters={isAdmin ? adminFilters : customerFilters}
+        placeholder={view.placeholder}
+        filters={view.filters}
       />
 
       <div className="overflow-hidden rounded-xl border bg-card">
@@ -142,18 +233,10 @@ export function RequestList({ isAdmin = false }) {
           </div>
         ) : list.items.length === 0 ? (
           <p className="p-10 text-center text-muted-foreground">
-            {isFiltered
-              ? "No requests match your search."
-              : isAdmin
-                ? "No requests yet. New ones from customers appear here."
-                : "No requests yet. Request your first pickup."}
+            {isFiltered ? "No requests match your search." : view.emptyText}
           </p>
         ) : (
-          <RequestTable
-            items={list.items}
-            pagePath={isAdmin ? "/admin/requests" : "/dashboard/requests"}
-            isAdmin={isAdmin}
-          />
+          <ListTable items={list.items} pagePath={view.pagePath} isAdmin={role === "admin"} />
         )}
       </div>
 

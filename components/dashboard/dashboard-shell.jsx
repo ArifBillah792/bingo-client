@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MobileMenu } from "@/components/dashboard/mobile-menu";
+import { NotificationBell } from "@/components/dashboard/notification-bell";
 import { SidebarNav } from "@/components/dashboard/sidebar-nav";
 import { Logo } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
@@ -24,6 +25,7 @@ export function DashboardShell({ user, children }) {
             <p className="truncate text-sm font-medium">{user.name}</p>
             <p className="text-xs text-muted-foreground capitalize">{user.role}</p>
           </div>
+          <NotificationBell />
           <LogoutButton />
         </header>
         <main className="flex-1 p-4 sm:p-6">{children}</main>

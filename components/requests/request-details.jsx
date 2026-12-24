@@ -30,6 +30,56 @@ export function Rows({ rows }) {
   );
 }
 
+// For admins and operators. A customer does not need to see their own details here.
+export function CustomerSection({ customer }) {
+  return (
+    <Section title="Customer">
+      <Rows
+        rows={[
+          ["Name", customer.name],
+          ["Email", customer.email],
+          ["Phone", customer.phone],
+        ]}
+      />
+    </Section>
+  );
+}
+
+// What the operator saved when the waste was collected
+function CollectionSection({ collection }) {
+  if (!collection?.date) {
+    return (
+      <Section title="Collection">
+        <p className="text-sm text-muted-foreground">The waste has not been collected yet.</p>
+      </Section>
+    );
+  }
+  return (
+    <Section title="Collection">
+      <Rows
+        rows={[
+          ["Collected on", formatDateTime(collection.date)],
+          ["Notes", collection.notes || "None"],
+        ]}
+      />
+      {collection.proofImage && (
+        <a
+          href={collection.proofImage}
+          target="_blank"
+          rel="noreferrer"
+          className="relative mt-4 block aspect-video max-w-sm overflow-hidden rounded-lg bg-muted"
+        >
+          <CategoryImage
+            category={{ name: "Photo of the collected waste", image: collection.proofImage }}
+            sizes="384px"
+            className="object-cover"
+          />
+        </a>
+      )}
+    </Section>
+  );
+}
+
 function WasteItem({ item }) {
   return (
     <li className="flex gap-3 py-3 first:pt-0 last:pb-0">
@@ -88,7 +138,7 @@ export function RequestLoadState({ error, onRetry, listPath }) {
   );
 }
 
-// Everything about one request. Customers and admins see the same details.
+// Everything about one request. All three roles see the same details.
 //   actions: the buttons next to the title     children: extra sections
 export function RequestDetails({ request, listPath, actions, children }) {
   const { pickup, schedule, operator, collection } = request;
@@ -117,7 +167,7 @@ export function RequestDetails({ request, listPath, actions, children }) {
         </div>
       )}
 
-      <div className="grid items-start gap-5 xl:grid-cols-[1fr_20rem]">
+      <div className="grid items-start gap-5 xl:grid-cols-[1fr_22rem]">
         <div className="min-w-0 space-y-5">
           {children}
 
@@ -144,10 +194,11 @@ export function RequestDetails({ request, listPath, actions, children }) {
                   "Operator",
                   operator ? `${operator.name}\n${operator.phone}` : "Not assigned yet",
                 ],
-                ["Collection notes", collection?.notes || "None yet"],
               ]}
             />
           </Section>
+
+          <CollectionSection collection={collection} />
 
           <Section title="Recycling summary">
             <p className="text-sm text-muted-foreground">

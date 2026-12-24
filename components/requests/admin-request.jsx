@@ -7,10 +7,9 @@ import { FormMessage } from "@/components/auth/form-message";
 import { ActionDialog } from "@/components/requests/action-dialog";
 import { AssignDialog } from "@/components/requests/assign-dialog";
 import {
+  CustomerSection,
   RequestDetails,
   RequestLoadState,
-  Rows,
-  Section,
 } from "@/components/requests/request-details";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
@@ -27,7 +26,7 @@ export function AdminRequest({ id }) {
 
   if (!request) return <RequestLoadState error={error} onRetry={reload} listPath={listPath} />;
 
-  const { status, customer } = request;
+  const { status } = request;
 
   function openDialog(type) {
     setMessage(null);
@@ -75,15 +74,7 @@ export function AdminRequest({ id }) {
         <FormMessage message={message} />
       </div>
       <RequestDetails request={request} listPath={listPath} actions={actions}>
-        <Section title="Customer">
-          <Rows
-            rows={[
-              ["Name", customer.name],
-              ["Email", customer.email],
-              ["Phone", customer.phone],
-            ]}
-          />
-        </Section>
+        <CustomerSection customer={request.customer} />
       </RequestDetails>
 
       {dialog === "approve" && (

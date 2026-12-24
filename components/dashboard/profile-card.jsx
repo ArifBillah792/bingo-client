@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 
-// Read only. Operators and admins use it, customers have profile-form.jsx.
+// Read only. Admins use it, customers and operators have profile-form.jsx.
 export function ProfileCard({ user }) {
   const rows = [
     ["Full name", user.name],

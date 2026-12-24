@@ -5,5 +5,5 @@ export const metadata = { title: "My requests" };
 
 export default async function CustomerRequestsPage() {
   await requireRole("customer");
-  return <RequestList />;
+  return <RequestList role="customer" />;
 }
