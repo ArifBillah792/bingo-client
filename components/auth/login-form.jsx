@@ -12,10 +12,12 @@ import { authClient } from "@/lib/auth-client";
 import { loginSchema } from "@/lib/auth-schemas";
 import { dashboardPaths } from "@/lib/roles";
 
-export function LoginForm() {
+export function LoginForm({ googleError }) {
   const router = useRouter();
   const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState(null);
+  const [message, setMessage] = useState(
+    googleError ? { type: "error", text: googleError } : null
+  );
   const [pending, setPending] = useState(false);
 
   async function handleSubmit(event) {
