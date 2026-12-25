@@ -10,6 +10,8 @@ import { RequestStatusBadge } from "@/components/requests/status-badges";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { editOperatorSchema, operatorSchema } from "@/lib/admin-schemas";
+import { formatWeight } from "@/lib/format";
+import { useApiData } from "@/lib/use-api-data";
 import { useList } from "@/lib/use-list";
 
 // autoComplete="off" stops the browser from filling in the admin's own details
@@ -52,7 +54,34 @@ function OperatorFields({ item, errors }) {
   );
 }
 
-// The newest requests of one operator. The statistics come in Phase 9.
+// The numbers of one operator, calculated by MongoDB from the real records
+function OperatorStatistics({ operatorId }) {
+  const { data, error, loading } = useApiData(`/admin/operators/${operatorId}/statistics`);
+  if (loading) return <Skeleton className="mt-2 h-32" />;
+  if (error) return <p className="mt-1 text-destructive">{error}</p>;
+
+  const rows = [
+    ["Assigned", data.totalRequests],
+    ["New", data.newRequests],
+    ["Scheduled", data.scheduledPickups],
+    ["Collected, not completed", data.collectedRequests],
+    ["Completed", data.completedRequests],
+    ["Waste collected", formatWeight(data.collectedWeight)],
+    ["Recyclable waste", formatWeight(data.recycledWeight)],
+  ];
+  return (
+    <dl className="mt-2 space-y-2">
+      {rows.map(([label, value]) => (
+        <div key={label} className="flex justify-between gap-3">
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd className="font-medium tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+// The newest requests of one operator, and the statistics
 function OperatorWork({ operatorId }) {
   const { loading, error, items, meta } = useList(`/admin/requests?operatorId=${operatorId}`);
 
@@ -82,9 +111,9 @@ function OperatorWork({ operatorId }) {
           </ul>
         )}
       </section>
-      <section className="rounded-lg border border-dashed p-4">
+      <section className="rounded-lg border p-4">
         <h3 className="font-medium">Collection statistics</h3>
-        <p className="mt-1 text-muted-foreground">Shown after the first collection.</p>
+        <OperatorStatistics operatorId={operatorId} />
       </section>
     </div>
   );
