@@ -69,7 +69,8 @@ export function Footer() {
       </Container>
 
       <div className="border-t border-white/15">
-        <Container className="flex flex-col gap-3 py-6 text-sm sm:flex-row sm:justify-between">
+        {/* Extra space below, so the chat button never covers these links */}
+        <Container className="flex flex-col gap-3 pt-6 pb-24 text-sm sm:flex-row sm:justify-between">
           <p className="text-white/80">© {new Date().getFullYear()} BinGo. All rights reserved.</p>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/privacy" className={linkClass}>Privacy Policy</Link>

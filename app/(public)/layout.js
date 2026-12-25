@@ -1,3 +1,4 @@
+import { AssistantChat } from "@/components/assistant/assistant-chat";
 import { Footer } from "@/components/public/footer";
 import { Navbar } from "@/components/public/navbar";
 
@@ -8,6 +9,7 @@ export default function PublicLayout({ children }) {
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />
+      <AssistantChat />
     </>
   );
 }
