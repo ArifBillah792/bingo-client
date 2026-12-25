@@ -126,9 +126,13 @@ export function ResourceManager({ resource }) {
           item={dialog.item}
           rows={resource.getDetails(dialog.item)}
           image={resource.renderImage?.(dialog.item)}
-          extra={resource.renderExtra?.(dialog.item)}
+          extra={resource.renderExtra?.(dialog.item, openDialog)}
           onClose={closeDialog}
         />
+      )}
+      {/* A dialog that only one kind of item has, see operator-manager.jsx */}
+      {dialog?.type === "extra" && (
+        <resource.ExtraDialog item={dialog.item} onSaved={finish} onClose={closeDialog} />
       )}
       {dialog?.type === "deactivate" && (
         <ConfirmDialog

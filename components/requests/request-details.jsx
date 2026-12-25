@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { CategoryImage } from "@/components/public/category-image";
+import { RecyclingSummary } from "@/components/requests/recycling-summary";
 import { PaymentStatusBadge, RequestStatusBadge } from "@/components/requests/status-badges";
 import { StatusTimeline } from "@/components/requests/status-timeline";
 import { Button } from "@/components/ui/button";
@@ -201,9 +202,7 @@ export function RequestDetails({ request, listPath, actions, children }) {
           <CollectionSection collection={collection} />
 
           <Section title="Recycling summary">
-            <p className="text-sm text-muted-foreground">
-              Shown here after the waste has been collected, paid for and sorted.
-            </p>
+            <RecyclingSummary request={request} />
           </Section>
         </div>
 

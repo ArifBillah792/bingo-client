@@ -1,5 +1,10 @@
 import { Badge } from "@/components/ui/badge";
-import { paymentStatuses, requestStatuses, transactionStatuses } from "@/lib/request-status";
+import {
+  paymentStatuses,
+  processingStatuses,
+  requestStatuses,
+  transactionStatuses,
+} from "@/lib/request-status";
 
 export function RequestStatusBadge({ status }) {
   const { label, color } = requestStatuses[status];
@@ -8,6 +13,11 @@ export function RequestStatusBadge({ status }) {
 
 export function TransactionStatusBadge({ status }) {
   const { label, color } = transactionStatuses[status];
+  return <Badge className={color}>{label}</Badge>;
+}
+
+export function ProcessingStatusBadge({ status }) {
+  const { label, color } = processingStatuses[status];
   return <Badge className={color}>{label}</Badge>;
 }
 

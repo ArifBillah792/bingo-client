@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { KeyRound } from "lucide-react";
+import { PasswordDialog } from "@/components/admin/password-dialog";
 import { ResourceManager } from "@/components/admin/resource-manager";
 import { FormField } from "@/components/auth/form-field";
 import { PasswordField } from "@/components/auth/password-field";
 import { RequestStatusBadge } from "@/components/requests/status-badges";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { editOperatorSchema, operatorSchema } from "@/lib/admin-schemas";
 import { useList } from "@/lib/use-list";
@@ -120,7 +123,15 @@ const resource = {
     ["Email", item.email],
     ["Phone", item.phone],
   ],
-  renderExtra: (item) => <OperatorWork operatorId={item._id} />,
+  renderExtra: (item, openDialog) => (
+    <>
+      <OperatorWork operatorId={item._id} />
+      <Button variant="outline" onClick={() => openDialog("extra", item)}>
+        <KeyRound /> Set a new password
+      </Button>
+    </>
+  ),
+  ExtraDialog: PasswordDialog,
 };
 
 export function OperatorManager() {

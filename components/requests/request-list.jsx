@@ -5,6 +5,7 @@ import { ListPagination } from "@/components/admin/list-pagination";
 import { ListToolbar, requestSortOptions } from "@/components/admin/list-toolbar";
 import { TableSkeleton } from "@/components/admin/resource-table";
 import { LinkButton } from "@/components/link-button";
+import { RecyclingTable } from "@/components/requests/recycling-table";
 import { PaymentStatusBadge, RequestStatusBadge } from "@/components/requests/status-badges";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,7 +39,16 @@ const operatorStatusFilter = {
   options: statusFilter.options.filter(([value]) => value !== "REQUESTED"),
 };
 
-// What is different in the list of each role
+const recyclingStatusFilter = {
+  ...statusFilter,
+  options: [
+    ["all", "All"],
+    ["PAID", "To process"],
+    ["COMPLETED", "Finished"],
+  ],
+};
+
+// What is different in the list of each role. "recycling" is a second list for operators.
 const views = {
   customer: {
     apiPath: "/requests",
@@ -57,6 +67,15 @@ const views = {
     placeholder: "Search by number, customer or address",
     filters: [operatorStatusFilter, sortFilter],
     emptyText: "No requests yet. You see them here when an admin gives you one.",
+  },
+  recycling: {
+    apiPath: "/operator/recycling",
+    pagePath: "/operator/requests",
+    title: "Recycling",
+    text: "Paid requests to sort, and the ones you have finished. Open one to record the weights.",
+    placeholder: "Search by number, customer or category",
+    filters: [recyclingStatusFilter, sortFilter],
+    emptyText: "Nothing to sort yet. Requests appear here after the customer has paid.",
   },
   admin: {
     apiPath: "/admin/requests",
@@ -196,13 +215,21 @@ function OperatorTable({ items, pagePath }) {
   );
 }
 
+const tables = {
+  customer: RequestTable,
+  operator: OperatorTable,
+  recycling: RecyclingTable,
+  admin: RequestTable,
+};
+
 // The request list of all three roles. The API decides which requests are in it.
+// role: a key of "views", so "recycling" is possible too
 export function RequestList({ role }) {
   const view = views[role];
   const list = useList(view.apiPath);
   const { search, status, paymentStatus = "all" } = list.query;
   const isFiltered = search !== "" || status !== "all" || paymentStatus !== "all";
-  const ListTable = role === "operator" ? OperatorTable : RequestTable;
+  const ListTable = tables[role];
 
   return (
     <div className="space-y-5">
