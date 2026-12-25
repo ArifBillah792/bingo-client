@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CalendarClock, CircleCheck, ClipboardList, Hourglass, Wallet, Weight } from "lucide-react";
 import { StatusCard } from "@/components/dashboard/chart-cards";
+import { CustomerNext } from "@/components/dashboard/customer-next";
 import { DashboardPage } from "@/components/dashboard/dashboard-page";
 import { StatCards } from "@/components/dashboard/stat-cards";
 import { LinkButton } from "@/components/link-button";
@@ -22,7 +23,7 @@ const getCards = (cards) => [
 
 function RecentRequests({ requests }) {
   return (
-    <Card>
+    <Card className="hover-calm">
       <CardHeader className="flex items-center justify-between gap-3">
         <CardTitle>
           <h2>Recent requests</h2>
@@ -39,11 +40,11 @@ function RecentRequests({ requests }) {
             No requests yet. Request your first pickup.
           </p>
         ) : (
-          <ul className="divide-y">
+          <ul className="-my-3 divide-y">
             {requests.map((request) => (
               <li
                 key={request._id}
-                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0"
+                className="-mx-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-2 py-3 transition-calm hover:bg-primary/5"
               >
                 <div className="min-w-0">
                   <Link
@@ -71,13 +72,17 @@ export function CustomerDashboard({ name }) {
   return (
     <DashboardPage
       path="/dashboard"
-      title={`Welcome, ${name}`}
+      title="Dashboard"
       text="Your pickups, waste and payments in numbers."
-      action={<LinkButton href={requestPickupPath}>Request pickup</LinkButton>}
+      // Without an active request, the card below already has this button
+      action={(data) =>
+        data?.next !== null && <LinkButton href={requestPickupPath}>Request pickup</LinkButton>
+      }
       cardCount={6}
     >
       {(data) => (
         <>
+          <CustomerNext name={name} request={data.next} />
           <StatCards cards={getCards(data.cards)} />
           <div className="grid gap-5 xl:grid-cols-2">
             <RecentRequests requests={data.recentRequests} />

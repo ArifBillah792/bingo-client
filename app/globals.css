@@ -101,6 +101,11 @@
   transition-timing-function: ease-out;
 }
 
+/* Dashboard cards: a slightly greener edge under the mouse. They are not links, so nothing moves. */
+@utility hover-calm {
+  @apply transition-shadow duration-200 ease-out hover:shadow-sm hover:ring-primary/40;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

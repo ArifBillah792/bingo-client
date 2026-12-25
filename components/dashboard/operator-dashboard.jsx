@@ -3,6 +3,7 @@
 import { CalendarClock, CircleCheck, ClipboardList, Inbox, Truck } from "lucide-react";
 import { MonthCard, WeightCard } from "@/components/dashboard/chart-cards";
 import { DashboardPage } from "@/components/dashboard/dashboard-page";
+import { OperatorNext } from "@/components/dashboard/operator-next";
 import { StatCards } from "@/components/dashboard/stat-cards";
 import { formatWeight } from "@/lib/format";
 
@@ -24,6 +25,7 @@ export function OperatorDashboard({ name }) {
     >
       {(data) => (
         <>
+          <OperatorNext next={data.next} />
           <StatCards cards={getCards(data.cards)} />
           <div className="grid gap-5 xl:grid-cols-2">
             <MonthCard

@@ -14,7 +14,7 @@ import { requestStatuses } from "@/lib/request-status";
 // Frame of every chart. emptyText is shown when there is nothing to draw.
 export function ChartCard({ title, description, isEmpty, emptyText, children }) {
   return (
-    <Card>
+    <Card className="hover-calm">
       <CardHeader>
         <CardTitle>
           <h2>{title}</h2>

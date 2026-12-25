@@ -11,6 +11,7 @@ import {
   Wallet,
   Weight,
 } from "lucide-react";
+import { AdminNext } from "@/components/dashboard/admin-next";
 import {
   getPercent,
   MonthCard,
@@ -50,6 +51,7 @@ export function AdminDashboard() {
     >
       {(data) => (
         <>
+          <AdminNext next={data.next} />
           <StatCards cards={getCards(data.cards)} />
           <div className="grid gap-5 xl:grid-cols-2">
             <MonthCard

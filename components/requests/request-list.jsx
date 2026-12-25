@@ -30,7 +30,11 @@ const statusFilter = {
 const paymentFilter = {
   name: "paymentStatus",
   label: "Filter by payment status",
-  options: [["all", "All payments"], ...toOptions(paymentStatuses)],
+  options: [
+    ["all", "All payments"],
+    ...toOptions(paymentStatuses),
+    ["REVIEW", "Payment under review"],
+  ],
 };
 
 // An operator gets a request only after it was approved
@@ -222,11 +226,21 @@ const tables = {
   admin: RequestTable,
 };
 
+// Takes the filters from the URL, like ?status=REQUESTED. A value that is not in the
+// select is ignored, because anybody can type anything into a URL.
+function getUrlFilters(filters, urlQuery) {
+  const known = filters.filter(({ name, options }) =>
+    options.some(([value]) => value === urlQuery[name])
+  );
+  return Object.fromEntries(known.map(({ name }) => [name, urlQuery[name]]));
+}
+
 // The request list of all three roles. The API decides which requests are in it.
 // role: a key of "views", so "recycling" is possible too
-export function RequestList({ role }) {
+// urlQuery: the filters that a dashboard link has already chosen
+export function RequestList({ role, urlQuery = {} }) {
   const view = views[role];
-  const list = useList(view.apiPath);
+  const list = useList(view.apiPath, getUrlFilters(view.filters, urlQuery));
   const { search, status, paymentStatus = "all" } = list.query;
   const isFiltered = search !== "" || status !== "all" || paymentStatus !== "all";
   const ListTable = tables[role];
