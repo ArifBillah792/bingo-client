@@ -6,9 +6,10 @@ import { getCategories } from "@/lib/public-api";
 
 // Loads the active categories and handles loading, error and empty.
 // Each page passes a function that draws the finished list.
-export function CategoryGrid({ children }) {
+// fallback: what shows while loading, for lists with other cards.
+export function CategoryGrid({ children, fallback = <CardSkeletons /> }) {
   return (
-    <Suspense fallback={<CardSkeletons />}>
+    <Suspense fallback={fallback}>
       <LoadedCategories render={children} />
     </Suspense>
   );

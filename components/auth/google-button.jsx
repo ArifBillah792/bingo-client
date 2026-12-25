@@ -4,7 +4,9 @@ import { useState } from "react";
 import { FormMessage } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { outlineButton } from "@/lib/button-states";
 import { withNext } from "@/lib/roles";
+import { cn } from "@/lib/utils";
 
 export function GoogleButton({ next }) {
   const [pending, setPending] = useState(false);
@@ -35,7 +37,7 @@ export function GoogleButton({ next }) {
         type="button"
         variant="outline"
         size="lg"
-        className="w-full bg-card"
+        className={cn(outlineButton, "h-12 w-full bg-card text-base")}
         onClick={handleClick}
         disabled={pending}
       >

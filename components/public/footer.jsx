@@ -15,7 +15,8 @@ const linkClass = "rounded-sm text-white/80 underline-offset-4 outline-none tran
 
 export function Footer() {
   return (
-    <footer className="bg-foreground text-white">
+    // Extra space on phones: the chat bar stands there
+    <footer className="bg-foreground pb-14 text-white sm:pb-0">
       <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
         <div>
           <Logo className="text-white" />
@@ -69,14 +70,24 @@ export function Footer() {
       </Container>
 
       <div className="border-t border-white/15">
-        {/* Extra space below, so the chat button never covers these links */}
-        <Container className="flex flex-col gap-3 pt-6 pb-24 text-sm sm:flex-row sm:justify-between">
+        <Container className="flex flex-col gap-3 pt-6 text-sm sm:flex-row sm:justify-between">
           <p className="text-white/80">© {new Date().getFullYear()} BinGo. All rights reserved.</p>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/privacy" className={linkClass}>Privacy Policy</Link>
             <Link href="/terms" className={linkClass}>Terms and Conditions</Link>
           </div>
         </Container>
+        {/* The name again, as wide as the page. Each letter hops under the mouse. */}
+        <p
+          aria-hidden="true"
+          className="mt-8 flex justify-center overflow-hidden font-heading text-[min(34vw,38rem)] leading-[0.72] font-extrabold tracking-[-0.05em] text-accent select-none"
+        >
+          {[..."BinGo"].map((letter) => (
+            <span key={letter} className="pt-[0.08em] pb-[0.04em] transition-transform duration-300 motion-safe:hover:-translate-y-[0.05em]">
+              {letter}
+            </span>
+          ))}
+        </p>
       </div>
     </footer>
   );

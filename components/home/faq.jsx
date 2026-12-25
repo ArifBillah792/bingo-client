@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { Plus } from "lucide-react";
 
 const questions = [
   {
@@ -30,14 +30,16 @@ const questions = [
 // <details> opens and closes without JavaScript. The answer fades in when it opens.
 export function Faq() {
   return (
-    <div className="tone-yellow divide-y overflow-hidden rounded-2xl border bg-card">
+    <div className="grid gap-3">
       {questions.map(({ question, answer }) => (
-        <details key={question} className="group transition-calm open:bg-tone-soft">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl p-5 text-lg font-medium outline-none transition-calm hover:bg-tone-soft focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:text-primary [&::-webkit-details-marker]:hidden">
+        <details key={question} className="tone-yellow group rounded-2xl bg-card text-card-foreground transition-calm open:bg-tone">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-5 font-heading text-xl font-bold sm:text-2xl outline-none transition-calm focus-visible:ring-3 focus-visible:ring-accent focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
             {question}
-            <ChevronDown className="size-5 shrink-0 text-primary transition-transform duration-200 group-open:rotate-180" />
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-tone text-tone-foreground transition-transform group-open:bg-card duration-200 group-open:rotate-45">
+              <Plus className="size-5" />
+            </span>
           </summary>
-          <p className="px-5 pb-5 text-muted-foreground duration-200 motion-safe:group-open:animate-in motion-safe:group-open:fade-in-0 motion-safe:group-open:slide-in-from-top-2">{answer}</p>
+          <p className="px-5 pb-6 text-lg duration-200 motion-safe:group-open:animate-in motion-safe:group-open:fade-in-0 motion-safe:group-open:slide-in-from-top-2">{answer}</p>
         </details>
       ))}
     </div>

@@ -76,16 +76,24 @@ export function StreetScene({ className }) {
       aria-label="A BinGo truck on a city street, next to three recycling bins"
       className={className}
     >
-      {/* The scene-* classes are in globals.css. Layers that are further away move less. */}
+      {/* The scene-* classes are in globals.css. Layers that are further away move less.
+          data-depth is for the mouse, see mouse-depth.jsx. */}
+      <g data-depth="10">
+        <circle cx="764" cy="112" r="92" fill="#FFDF85" />
+      </g>
+      <g data-depth="24">
       <g className="scene-far">
         {farBuildings.map(([x, width, height]) => (
           <rect key={x} x={x} y={GROUND - height} width={width} height={height} fill="#F2B51D" />
         ))}
       </g>
+      </g>
+      <g data-depth="56">
       <g className="scene-near">
         {nearBuildings.map(([x, width, height, wall, glass]) => (
           <Building key={x} x={x} width={width} height={height} wall={wall} glass={glass} />
         ))}
+      </g>
       </g>
 
       {/* Everything that stands on the ground moves together with the road */}
@@ -99,7 +107,7 @@ export function StreetScene({ className }) {
         <rect x="-192" y={GROUND + 12} width="1824" height="42" fill="#14251C" />
         <path d="M-192 338h1824" stroke="#FFC93C" strokeWidth="4" strokeDasharray="36 28" />
 
-        {[["#15803D", "#FFFFFF"], ["#14251C", "#FFC93C"], ["#C62828", "#FFFFFF"]].map(([color, symbol], index) => (
+        {[["#15803D", "#FFFFFF"], ["#14251C", "#FFC93C"], ["#0F6530", "#FFC93C"]].map(([color, symbol], index) => (
           <g key={color} transform={`translate(${822 + index * 54} 238)`}>
             <g className="scene-bin" style={{ animationDelay: `${index * 0.6}s` }}>
               <BinShape color={color} symbol={symbol} />

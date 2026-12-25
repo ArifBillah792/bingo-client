@@ -1,49 +1,27 @@
+import { CategoryIcon } from "@/components/public/category-icon";
 import { CategoryImage } from "@/components/public/category-image";
-import { getCategoryLook } from "@/lib/tones";
-import { cn } from "@/lib/utils";
 
 export const cardGridClass = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
 
-// One card style for the home, services and categories pages.
-// details: extra text under the description. children: the buttons at the bottom.
-// colorful: shows the color and icon of the category.
-export function CategoryCard({ category, title = category.name, details, colorful, children }) {
-  const { tone, icon: Icon } = getCategoryLook(category);
-
+// The card of the services page. details: extra text under the description. children: the buttons.
+export function CategoryCard({ category, title = category.name, details, children }) {
   // The outer article stays still while the card lifts, so the mouse never falls off its edge
   return (
-    <article className={cn("group h-full", colorful && tone)}>
-      <div
-        className={cn(
-          "flex h-full flex-col overflow-hidden rounded-2xl border bg-card",
-          colorful && "transition-calm group-hover:border-tone motion-safe:group-hover:-translate-y-1"
-        )}
-      >
-        <div className="relative aspect-4/3 overflow-hidden bg-secondary">
+    <article className="group h-full">
+      <div className="flex h-full flex-col rounded-3xl bg-card p-3 transition-calm group-hover:bg-accent motion-safe:group-hover:-translate-y-1">
+        <div className="relative aspect-4/3 overflow-hidden rounded-2xl bg-secondary">
           <CategoryImage
             category={category}
-            sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
-            className={cn(
-              "object-cover transition-transform duration-500 motion-safe:group-hover:scale-105",
-              colorful && "duration-200"
-            )}
+            sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+            className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
           />
+          <span className="absolute bottom-3 left-3 grid size-12 place-items-center rounded-full bg-accent text-accent-foreground">
+            <CategoryIcon name={category.name} className="size-6" />
+          </span>
         </div>
-        <div
-          className={cn(
-            "flex flex-1 flex-col p-5",
-            colorful && "border-t-3 border-tone transition-calm group-hover:bg-tone-soft"
-          )}
-        >
-          <div className="flex items-center gap-3">
-            {colorful && (
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-tone text-tone-foreground">
-                <Icon className="size-4.5" aria-hidden="true" />
-              </span>
-            )}
-            <h3 className="min-w-0 text-xl font-bold wrap-anywhere">{title}</h3>
-          </div>
-          <p className="mt-2 line-clamp-3 text-muted-foreground">{category.description}</p>
+        <div className="flex flex-1 flex-col p-3 pt-5">
+          <h3 className="text-2xl leading-tight font-extrabold wrap-anywhere">{title}</h3>
+          <p className="mt-2 line-clamp-3">{category.description}</p>
           {details}
           <div className="mt-auto flex flex-wrap gap-2 pt-5">{children}</div>
         </div>

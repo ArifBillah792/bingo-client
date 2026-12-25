@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }) {
 
   return (
     <>
-      <h1 className="text-3xl font-bold">Welcome back</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Welcome back</h1>
       <p className="mt-2 mb-8 text-muted-foreground">Log in to manage your waste pickups.</p>
 
       <LoginForm initialError={error && getLoginErrorMessage(error)} next={next} />
@@ -33,7 +33,7 @@ export default async function LoginPage({ searchParams }) {
         New to BinGo?{" "}
         <Link
           href={withNext("/register", next)}
-          className="font-medium text-primary underline underline-offset-4"
+          className="rounded-sm font-medium text-primary underline underline-offset-4 outline-none transition-calm hover:text-primary-hover focus-visible:ring-3 focus-visible:ring-ring"
         >
           Create an account
         </Link>

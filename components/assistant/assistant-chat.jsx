@@ -2,10 +2,12 @@
 
 import { useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { MessageCircleQuestionMark, SquarePen, X } from "lucide-react";
+import { SquarePen, X } from "lucide-react";
 import { MessageList } from "@/components/assistant/message-list";
 import { QuestionForm } from "@/components/assistant/question-form";
+import { LogoFace } from "@/components/logo";
 import { Button } from "@/components/ui/button";
+import { primaryButton } from "@/lib/button-states";
 import { useAssistant } from "@/lib/use-assistant";
 import { useSmallScreen, useVisibleArea } from "@/lib/use-small-screen";
 import { cn } from "@/lib/utils";
@@ -19,17 +21,22 @@ export function AssistantChat() {
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen} modal={isPhone} disablePointerDismissal>
-      <Dialog.Trigger
-        render={
-          <Button
-            variant="default"
-            aria-label="Ask the BinGo assistant"
-            className="fixed right-4 bottom-4 z-30 size-14 rounded-full px-0 shadow-lg sm:right-6 sm:bottom-6"
-          />
-        }
-      >
-        <MessageCircleQuestionMark className="size-6" />
-      </Dialog.Trigger>
+      {/* Phones: a bar with its own place at the bottom, so no text or button is under it.
+          Larger screens: only the round button in the corner. */}
+      <div className="fixed inset-x-0 bottom-0 z-30 flex h-14 items-center justify-between border-t bg-card pr-2 pl-4 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:h-auto sm:border-0 sm:bg-transparent sm:p-0">
+        <p className="text-sm font-medium sm:hidden">Questions about waste?</p>
+        <Dialog.Trigger
+          render={
+            <Button
+              aria-label="Ask AI, the BinGo assistant"
+              className={cn(primaryButton, "h-10 gap-2 rounded-full pr-4 pl-2.5 text-base font-bold sm:h-12 sm:pr-5 sm:pl-3 sm:shadow-lg")}
+            />
+          }
+        >
+          <LogoFace className="size-7 text-accent" />
+          Ask AI
+        </Dialog.Trigger>
+      </div>
       <Dialog.Portal>
         <ChatWindow chat={chat} isPhone={isPhone} onClose={() => setOpen(false)} />
       </Dialog.Portal>
@@ -54,7 +61,8 @@ function ChatWindow({ chat, isPhone, onClose }) {
       )}
     >
       <header className="flex items-center gap-1 border-b bg-accent py-2 pr-2 pl-4 text-accent-foreground">
-        <Dialog.Title className="mr-auto text-lg font-bold">BinGo assistant</Dialog.Title>
+        <LogoFace className="size-7 text-primary" />
+        <Dialog.Title className="mr-auto pl-1 text-lg font-bold">BinGo assistant</Dialog.Title>
         {chat.messages.length > 0 && (
           <Button
             variant="ghost"

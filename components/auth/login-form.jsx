@@ -10,7 +10,9 @@ import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { loginSchema } from "@/lib/auth-schemas";
+import { primaryButton } from "@/lib/button-states";
 import { getLandingPath } from "@/lib/roles";
+import { cn } from "@/lib/utils";
 
 export function LoginForm({ initialError, next }) {
   const router = useRouter();
@@ -61,7 +63,7 @@ export function LoginForm({ initialError, next }) {
         error={errors.email?.[0]}
       />
       <PasswordField autoComplete="current-password" error={errors.password?.[0]} />
-      <Button type="submit" size="lg" className="w-full" disabled={pending}>
+      <Button type="submit" size="lg" className={cn(primaryButton, "h-12 w-full text-base")} disabled={pending}>
         {pending ? "Logging in..." : "Log in"}
       </Button>
     </form>

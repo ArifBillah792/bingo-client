@@ -12,7 +12,7 @@ export default async function RegisterPage({ searchParams }) {
 
   return (
     <>
-      <h1 className="text-3xl font-bold">Create your account</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Create your account</h1>
       <p className="mt-2 mb-8 text-muted-foreground">Sign up to request your first pickup.</p>
 
       <RegisterForm next={next} />
@@ -28,7 +28,7 @@ export default async function RegisterPage({ searchParams }) {
         Already have an account?{" "}
         <Link
           href={withNext("/login", next)}
-          className="font-medium text-primary underline underline-offset-4"
+          className="rounded-sm font-medium text-primary underline underline-offset-4 outline-none transition-calm hover:text-primary-hover focus-visible:ring-3 focus-visible:ring-ring"
         >
           Log in
         </Link>

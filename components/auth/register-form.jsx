@@ -9,7 +9,9 @@ import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { registerSchema } from "@/lib/auth-schemas";
+import { primaryButton } from "@/lib/button-states";
 import { getLandingPath } from "@/lib/roles";
+import { cn } from "@/lib/utils";
 
 export function RegisterForm({ next }) {
   const router = useRouter();
@@ -71,7 +73,7 @@ export function RegisterForm({ next }) {
         placeholder="At least 8 characters"
         error={errors.password?.[0]}
       />
-      <Button type="submit" size="lg" className="w-full" disabled={pending}>
+      <Button type="submit" size="lg" className={cn(primaryButton, "h-12 w-full text-base")} disabled={pending}>
         {pending ? "Creating account..." : "Create account"}
       </Button>
     </form>

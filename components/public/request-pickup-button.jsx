@@ -2,8 +2,10 @@
 
 import { ArrowRight } from "lucide-react";
 import { LinkButton } from "@/components/link-button";
+import { primaryButton } from "@/lib/button-states";
 import { dashboardPaths, requestPickupPath } from "@/lib/roles";
 import { useCurrentUser } from "@/lib/use-current-user";
+import { cn } from "@/lib/utils";
 
 // Used for every "Request pickup" on the site.
 // Customer:  opens the request page.
@@ -20,7 +22,7 @@ export function RequestPickupButton({ label = "Request pickup", variant, classNa
       prefetch={false}
       variant={variant}
       size="lg"
-      className={className}
+      className={cn(primaryButton, className)}
     >
       {isStaff ? "Go to dashboard" : label}
       <ArrowRight />

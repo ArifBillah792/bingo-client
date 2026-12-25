@@ -44,3 +44,18 @@ export function Truck({ className, animated }) {
     </svg>
   );
 }
+
+// The same truck from above, driving down. Used on the road that goes down the page on phones.
+export function TruckFromAbove({ className }) {
+  return (
+    <svg viewBox="0 0 36 64" aria-hidden="true" className={className}>
+      <rect x="1" y="9" width="34" height="9" rx="3" fill="#0B1510" />
+      <rect x="1" y="46" width="34" height="9" rx="3" fill="#0B1510" />
+      <rect x="4" y="1" width="28" height="42" rx="4" fill="#15803D" />
+      <path d="M9 7h18M9 37h18" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="18" cy="22" r="8" fill="#FFC93C" />
+      <rect x="4" y="44" width="28" height="19" rx="6" fill="#FFFFFF" />
+      <path d="M8 53h20l-2 5H10Z" fill="#BFE0CB" />
+    </svg>
+  );
+}

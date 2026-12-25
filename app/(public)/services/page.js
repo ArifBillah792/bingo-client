@@ -1,10 +1,13 @@
 import { Building2, House, Recycle, Scale } from "lucide-react";
+import { Band } from "@/components/public/band";
 import { CategoryCard, cardGridClass } from "@/components/public/category-card";
 import { CategoryGrid } from "@/components/public/category-grid";
+import { ColorCard } from "@/components/public/color-card";
 import { PageHeader } from "@/components/public/page-header";
 import { RequestPickupButton } from "@/components/public/request-pickup-button";
-import { Section, SectionHeading } from "@/components/public/section";
+import { SectionHeading } from "@/components/public/section";
 import { formatPrice } from "@/lib/format";
+import { tones } from "@/lib/tones";
 
 export const metadata = {
   title: "Services",
@@ -23,22 +26,16 @@ export default function ServicesPage() {
     <>
       <PageHeader title="From your door to the recycling center" text="One request covers the pickup, the weighing, the sorting and the recycling." />
 
-      <Section>
+      <Band color="paper">
         <SectionHeading title="What we do" />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {services.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="rounded-2xl border bg-card p-5">
-              <span className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground">
-                <Icon className="size-5" />
-              </span>
-              <h3 className="mt-4 text-xl font-bold">{title}</h3>
-              <p className="mt-2 text-muted-foreground">{text}</p>
-            </li>
+          {services.map((service, index) => (
+            <ColorCard key={service.title} tone={tones[index]} {...service} />
           ))}
         </ul>
-      </Section>
+      </Band>
 
-      <Section className="bg-secondary">
+      <Band color="mint" edge="wave" className="pb-20 lg:pb-28">
         <SectionHeading title="Collection services" text="Add one or more of these to the same pickup." />
         <CategoryGrid>
           {(categories) => (
@@ -48,7 +45,7 @@ export default function ServicesPage() {
                   key={category._id}
                   category={category}
                   title={`${category.name} collection`}
-                  details={<p className="mt-3 font-medium text-primary">{formatPrice(category.pricePerKg)} per kg</p>}
+                  details={<p className="mt-3 font-heading text-xl font-bold">{formatPrice(category.pricePerKg)} per kg</p>}
                 >
                   <RequestPickupButton />
                 </CategoryCard>
@@ -56,7 +53,7 @@ export default function ServicesPage() {
             </div>
           )}
         </CategoryGrid>
-      </Section>
+      </Band>
     </>
   );
 }
