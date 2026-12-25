@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/public/reveal";
 import { cn } from "@/lib/utils";
 
 // Same width and side space for every public section
@@ -5,10 +6,11 @@ export function Container({ className, ...props }) {
   return <div className={cn("mx-auto w-full max-w-6xl px-4 sm:px-6", className)} {...props} />;
 }
 
-export function Section({ className, children, ...props }) {
+// reveal: the content appears softly when it is scrolled into view
+export function Section({ className, reveal, children, ...props }) {
   return (
     <section className={cn("py-16 lg:py-24", className)} {...props}>
-      <Container>{children}</Container>
+      <Container>{reveal ? <Reveal>{children}</Reveal> : children}</Container>
     </section>
   );
 }

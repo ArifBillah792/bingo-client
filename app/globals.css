@@ -27,6 +27,10 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-primary-hover: var(--primary-hover);
+  --color-tone: var(--tone);
+  --color-tone-soft: var(--tone-soft);
+  --color-tone-foreground: var(--tone-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -44,6 +48,7 @@
   --popover-foreground: #14251c;
   --primary: #15803d;
   --primary-foreground: #ffffff;
+  --primary-hover: #0f6630;
   --secondary: #e9f0e4;
   --secondary-foreground: #14251c;
   --muted: #eef3e9;
@@ -55,6 +60,50 @@
   --input: #dde5da;
   --ring: #15803d;
   --radius: 0.75rem;
+}
+
+/*
+  The six colors of the site: strong, soft tint, and the text color on the strong one.
+  Put a tone class on an element, then use bg-tone, bg-tone-soft, border-tone or
+  text-tone-foreground inside it. lib/tones.js decides which category gets which color.
+*/
+:root,
+.tone-green {
+  --tone: #15803d;
+  --tone-soft: #e3f2e6;
+  --tone-foreground: #ffffff;
+}
+.tone-yellow {
+  --tone: #ffc93c;
+  --tone-soft: #fff4d1;
+  --tone-foreground: #14251c;
+}
+.tone-blue {
+  --tone: #0e7490;
+  --tone-soft: #ddf1f5;
+  --tone-foreground: #ffffff;
+}
+.tone-orange {
+  --tone: #c2410c;
+  --tone-soft: #fde7dc;
+  --tone-foreground: #ffffff;
+}
+.tone-violet {
+  --tone: #6d4aa8;
+  --tone-soft: #ece5f7;
+  --tone-foreground: #ffffff;
+}
+.tone-pink {
+  --tone: #b83262;
+  --tone-soft: #fbe3ec;
+  --tone-foreground: #ffffff;
+}
+
+/* The one transition for hover and pressed states: only color, opacity and movement */
+@utility transition-calm {
+  transition-property: color, background-color, border-color, opacity, translate, scale;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
 }
 
 @layer base {
@@ -75,6 +124,28 @@
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+}
+
+/* Sections that appear once on scroll, see components/public/reveal.jsx. Printing shows everything. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal="hidden"] {
+    opacity: 0;
+    translate: 0 16px;
+  }
+  [data-reveal="shown"] {
+    transition: opacity 300ms ease-out, translate 300ms ease-out;
+  }
+
+  /* A square of the BinGo card after a tap */
+  .bingo-pop {
+    animation: bingo-pop 250ms ease-out;
+  }
+}
+
+@keyframes bingo-pop {
+  50% {
+    scale: 1.08;
   }
 }
 

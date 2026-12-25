@@ -11,7 +11,7 @@ const socialLinks = [
   { label: "GitHub", href: site.social.github, icon: GitHubIcon },
 ];
 
-const linkClass = "text-white/80 underline-offset-4 hover:text-white hover:underline";
+const linkClass = "rounded-sm text-white/80 underline-offset-4 outline-none transition-calm hover:text-white hover:underline focus-visible:ring-3 focus-visible:ring-accent active:text-accent";
 
 export function Footer() {
   return (
@@ -28,7 +28,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`BinGo on ${label}`}
-                  className="grid size-11 place-items-center rounded-full bg-white/10 transition-colors hover:bg-accent hover:text-accent-foreground"
+                  className="grid size-11 place-items-center rounded-full bg-white/10 outline-none transition-calm hover:bg-accent hover:text-accent-foreground focus-visible:ring-3 focus-visible:ring-accent motion-safe:active:scale-95"
                 >
                   <Icon />
                 </a>

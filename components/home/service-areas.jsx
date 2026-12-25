@@ -2,6 +2,8 @@ import { MapPin } from "lucide-react";
 import { EmptyState, LoadError } from "@/components/public/load-states";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getAreas } from "@/lib/public-api";
+import { tones } from "@/lib/tones";
+import { cn } from "@/lib/utils";
 
 const gridClass = "grid gap-4 sm:grid-cols-2 lg:grid-cols-4";
 
@@ -14,14 +16,20 @@ export async function ServiceAreas() {
 
   return (
     <ul className={gridClass}>
-      {areas.map((area) => (
-        <li key={area._id} className="rounded-2xl border bg-card p-5">
-          <span className="grid size-11 place-items-center rounded-full bg-accent text-accent-foreground">
+      {areas.map((area, index) => (
+        <li
+          key={area._id}
+          className={cn(
+            "group rounded-2xl border bg-card p-5 transition-calm hover:border-tone hover:bg-tone hover:text-tone-foreground",
+            tones[index % tones.length] // neighbours never share a color
+          )}
+        >
+          <span className="grid size-11 place-items-center rounded-full bg-tone text-tone-foreground transition-calm group-hover:bg-card group-hover:text-card-foreground">
             <MapPin className="size-5" />
           </span>
           <h3 className="mt-4 text-xl font-bold wrap-anywhere">{area.name}</h3>
-          <p className="text-sm font-medium text-primary">{area.city}</p>
-          <p className="mt-2 text-muted-foreground wrap-anywhere">{area.description}</p>
+          <p className="text-sm font-medium text-primary transition-calm group-hover:text-tone-foreground">{area.city}</p>
+          <p className="mt-2 text-muted-foreground transition-calm wrap-anywhere group-hover:text-tone-foreground">{area.description}</p>
         </li>
       ))}
     </ul>

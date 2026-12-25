@@ -27,17 +27,17 @@ const questions = [
   },
 ];
 
-// <details> opens and closes without JavaScript
+// <details> opens and closes without JavaScript. The answer fades in when it opens.
 export function Faq() {
   return (
-    <div className="divide-y rounded-2xl border bg-card">
+    <div className="tone-yellow divide-y overflow-hidden rounded-2xl border bg-card">
       {questions.map(({ question, answer }) => (
-        <details key={question} className="group px-5">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-medium [&::-webkit-details-marker]:hidden">
+        <details key={question} className="group transition-calm open:bg-tone-soft">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl p-5 text-lg font-medium outline-none transition-calm hover:bg-tone-soft focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:text-primary [&::-webkit-details-marker]:hidden">
             {question}
-            <ChevronDown className="size-5 shrink-0 text-primary transition-transform group-open:rotate-180" />
+            <ChevronDown className="size-5 shrink-0 text-primary transition-transform duration-200 group-open:rotate-180" />
           </summary>
-          <p className="pb-5 text-muted-foreground">{answer}</p>
+          <p className="px-5 pb-5 text-muted-foreground duration-200 motion-safe:group-open:animate-in motion-safe:group-open:fade-in-0 motion-safe:group-open:slide-in-from-top-2">{answer}</p>
         </details>
       ))}
     </div>

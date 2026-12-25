@@ -10,13 +10,14 @@ import {
   RequestPicture,
 } from "@/components/illustrations/steps";
 import { Truck } from "@/components/illustrations/truck";
+import { cn } from "@/lib/utils";
 
 const steps = [
-  { title: "You send a request", text: "Choose your waste, address and a pickup time.", picture: RequestPicture },
-  { title: "We approve it", text: "Our team checks it and assigns an operator.", picture: ApprovePicture },
-  { title: "We collect", text: "The operator picks up your waste and records its weight.", picture: CollectPicture },
-  { title: "You pay the fee", text: "The final fee uses the collected weight. Pay it online.", picture: PayPicture },
-  { title: "We sort and recycle", text: "Your waste is sorted and sent to a recycling center.", picture: RecyclePicture },
+  { title: "You send a request", text: "Choose your waste, address and a pickup time.", picture: RequestPicture, tone: "tone-blue" },
+  { title: "We approve it", text: "Our team checks it and assigns an operator.", picture: ApprovePicture, tone: "tone-yellow" },
+  { title: "We collect", text: "The operator picks up your waste and records its weight.", picture: CollectPicture, tone: "tone-orange" },
+  { title: "You pay the fee", text: "The final fee uses the collected weight. Pay it online.", picture: PayPicture, tone: "tone-violet" },
+  { title: "We sort and recycle", text: "Your waste is sorted and sent to a recycling center.", picture: RecyclePicture, tone: "tone-green" },
 ];
 
 export function HowItWorks() {
@@ -38,16 +39,18 @@ export function HowItWorks() {
         </motion.span>
       </li>
 
-      {steps.map(({ title, text, picture: Picture }, index) => (
+      {steps.map(({ title, text, picture: Picture, tone }, index) => (
         <li
           key={title}
-          className="relative grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-4 lg:flex lg:flex-col lg:gap-5"
+          className="group relative grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-4 lg:flex lg:flex-col lg:gap-5"
         >
           <span className="row-span-2 grid size-10 place-items-center rounded-full border-4 border-foreground bg-accent font-heading text-lg font-bold text-accent-foreground lg:order-2">
             {index + 1}
           </span>
-          <div className="h-44 rounded-2xl border bg-secondary p-3 lg:order-1">
-            <Picture />
+          <div className={cn("h-44 rounded-2xl border bg-tone-soft p-3 lg:order-1", tone)}>
+            <div className="h-full transition-calm motion-safe:group-hover:-translate-y-1.5">
+              <Picture />
+            </div>
           </div>
           <div className="lg:order-3">
             <h3 className="text-xl font-bold">{title}</h3>

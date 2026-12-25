@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { BadgeCheck, CreditCard, ListChecks, Recycle } from "lucide-react";
+import { ArrowRight, BadgeCheck, CreditCard, ListChecks, Recycle } from "lucide-react";
 import { ExampleReceipt, ReceiptSkeleton } from "@/components/home/example-receipt";
 import { Faq } from "@/components/home/faq";
 import { HowItWorks } from "@/components/home/how-it-works";
@@ -12,12 +12,14 @@ import { CategoryGrid } from "@/components/public/category-grid";
 import { PauseOffScreen } from "@/components/public/pause-off-screen";
 import { RequestPickupButton } from "@/components/public/request-pickup-button";
 import { Container, Section, SectionHeading } from "@/components/public/section";
+import { outlineButton, primaryButton } from "@/lib/button-states";
+import { cn } from "@/lib/utils";
 
 const benefits = [
-  { icon: BadgeCheck, title: "Pay for the real weight", text: "Prices per kilogram are public, and the final fee uses the weight we record at collection." },
-  { icon: ListChecks, title: "Follow every step", text: "See when your request is approved, scheduled, collected and completed." },
-  { icon: CreditCard, title: "Pay online", text: "Pay after collection, and keep your payment history in your account." },
-  { icon: Recycle, title: "Know what was recycled", text: "We record how much of each category could be recycled and how much could not." },
+  { icon: BadgeCheck, tone: "tone-orange", title: "Pay for the real weight", text: "Prices per kilogram are public, and the final fee uses the weight we record at collection." },
+  { icon: ListChecks, tone: "tone-blue", title: "Follow every step", text: "See when your request is approved, scheduled, collected and completed." },
+  { icon: CreditCard, tone: "tone-violet", title: "Pay online", text: "Pay after collection, and keep your payment history in your account." },
+  { icon: Recycle, tone: "tone-yellow", title: "Know what was recycled", text: "We record how much of each category could be recycled and how much could not." },
 ];
 
 const recyclingFacts = [
@@ -41,8 +43,8 @@ export default function HomePage() {
               to be recycled.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <RequestPickupButton label="Request waste pickup" />
-              <LinkButton href="/services" variant="outline" size="lg">
+              <RequestPickupButton label="Request waste pickup" className={primaryButton} />
+              <LinkButton href="/services" variant="outline" size="lg" className={outlineButton}>
                 Explore services
               </LinkButton>
             </div>
@@ -53,19 +55,21 @@ export default function HomePage() {
         </PauseOffScreen>
       </section>
 
-      <Section>
+      <Section reveal>
         <SectionHeading title="What we collect" text="Pick a category to see what we accept and what it costs." />
         <CategoryGrid>
           {(categories) => (
             <div className={cardGridClass}>
               {categories.map((category) => (
-                <CategoryCard key={category._id} category={category}>
+                <CategoryCard key={category._id} category={category} colorful>
                   <LinkButton
                     href={`/waste-categories?category=${category._id}`}
                     aria-label={`Learn more about ${category.name}`}
                     variant="outline"
+                    className={outlineButton}
                   >
                     Learn more
+                    <ArrowRight className="transition-calm motion-safe:group-hover:translate-x-1" />
                   </LinkButton>
                 </CategoryCard>
               ))}
@@ -74,14 +78,15 @@ export default function HomePage() {
         </CategoryGrid>
       </Section>
 
-      <Section className="bg-secondary">
+      <Section reveal className="bg-secondary">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
           <div>
             <SectionHeading title="Why choose BinGo?" text="Fair prices, and no guessing about what happens next." />
-            <ul className="grid gap-6">
-              {benefits.map(({ icon: Icon, title, text }) => (
-                <li key={title} className="flex gap-4">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+            {/* The negative margins hide the padding of the rows, so the text stays in line */}
+            <ul className="-mx-3 -my-3 grid">
+              {benefits.map(({ icon: Icon, tone, title, text }) => (
+                <li key={title} className={cn("flex gap-4 rounded-xl p-3 transition-calm hover:bg-tone-soft", tone)}>
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-tone text-tone-foreground">
                     <Icon className="size-5" />
                   </span>
                   <div>
@@ -98,12 +103,12 @@ export default function HomePage() {
         </div>
       </Section>
 
-      <Section className="bg-card">
+      <Section reveal className="bg-card">
         <SectionHeading title="How it works" text="Five stops, from your door to the recycling center." />
         <HowItWorks />
       </Section>
 
-      <Section className="bg-primary text-primary-foreground">
+      <Section reveal className="bg-primary text-primary-foreground">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
           <div>
             <SectionHeading title="Small habits, less landfill" text="Recycling starts in your kitchen, before we arrive." />
@@ -120,18 +125,18 @@ export default function HomePage() {
         </div>
       </Section>
 
-      <Section>
+      <Section reveal>
         <SectionHeading title="Where we collect" text="These areas are open for pickups now." />
         <Suspense fallback={<ServiceAreasSkeleton />}>
           <ServiceAreas />
         </Suspense>
       </Section>
 
-      <Section className="bg-secondary">
+      <Section reveal className="bg-secondary">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
           <div>
             <SectionHeading title="Questions, answered" text="Ready to clear some space? Send your first request today." className="mb-6" />
-            <RequestPickupButton />
+            <RequestPickupButton className={primaryButton} />
           </div>
           <Faq />
         </div>

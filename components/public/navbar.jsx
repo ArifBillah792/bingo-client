@@ -10,6 +10,7 @@ import { AccountMenu } from "@/components/public/account-menu";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { outlineButton, primaryButton } from "@/lib/button-states";
 import { dashboardPaths } from "@/lib/roles";
 import { publicLinks } from "@/lib/site";
 import { useCurrentUser } from "@/lib/use-current-user";
@@ -21,7 +22,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-30 border-b bg-background">
       <div className="mx-auto flex h-18 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
-        <Link href="/" aria-label="BinGo home" className="mr-auto rounded-lg">
+        <Link href="/" aria-label="BinGo home" className="mr-auto rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2">
           <Logo />
         </Link>
 
@@ -37,7 +38,7 @@ export function Navbar() {
               <LinkButton
                 href={dashboardPaths[user.role]}
                 variant="outline"
-                className="hidden lg:inline-flex"
+                className={cn(outlineButton, "hidden lg:inline-flex")}
               >
                 Dashboard
               </LinkButton>
@@ -45,10 +46,10 @@ export function Navbar() {
             </>
           ) : (
             <>
-              <LinkButton href="/login" variant="outline" className="hidden sm:inline-flex">
+              <LinkButton href="/login" variant="outline" className={cn(outlineButton, "hidden sm:inline-flex")}>
                 Log in
               </LinkButton>
-              <LinkButton href="/register">Register</LinkButton>
+              <LinkButton href="/register" className={primaryButton}>Register</LinkButton>
             </>
           )}
         </div>
@@ -71,8 +72,8 @@ function NavLinks({ className, onNavigate }) {
         onClick={onNavigate}
         aria-current={isCurrent ? "page" : undefined}
         className={cn(
-          "flex items-center rounded-lg font-medium transition-colors",
-          isCurrent ? "bg-accent text-accent-foreground" : "hover:bg-muted",
+          "tone-yellow flex items-center rounded-lg font-medium outline-none transition-calm focus-visible:ring-3 focus-visible:ring-ring active:bg-tone",
+          isCurrent ? "bg-accent text-accent-foreground" : "hover:bg-tone/40",
           className
         )}
       >
@@ -90,7 +91,7 @@ function MobileMenu({ user }) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
-        render={<Button variant="outline" aria-label="Open menu" className="px-3 lg:hidden" />}
+        render={<Button variant="outline" aria-label="Open menu" className={cn(outlineButton, "px-3 lg:hidden")} />}
       >
         <Menu />
       </SheetTrigger>
@@ -102,15 +103,15 @@ function MobileMenu({ user }) {
         </nav>
         <div className="grid gap-2 border-t pt-4">
           {user ? (
-            <LinkButton href={dashboardPaths[user.role]} onClick={close} size="lg">
+            <LinkButton href={dashboardPaths[user.role]} onClick={close} size="lg" className={primaryButton}>
               Dashboard
             </LinkButton>
           ) : (
             <>
-              <LinkButton href="/login" onClick={close} variant="outline" size="lg">
+              <LinkButton href="/login" onClick={close} variant="outline" size="lg" className={outlineButton}>
                 Log in
               </LinkButton>
-              <LinkButton href="/register" onClick={close} size="lg">
+              <LinkButton href="/register" onClick={close} size="lg" className={primaryButton}>
                 Register
               </LinkButton>
             </>

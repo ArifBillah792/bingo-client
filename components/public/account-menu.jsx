@@ -13,7 +13,7 @@ import {
 import { dashboardPaths, profilePaths } from "@/lib/roles";
 import { useLogout } from "@/lib/use-logout";
 
-const itemClass = "h-10 cursor-pointer gap-2 px-2";
+const itemClass = "tone-yellow h-10 cursor-pointer gap-2 px-2 transition-calm focus:bg-tone-soft active:bg-tone";
 
 export function AccountMenu({ user }) {
   const { logout, pending, failed } = useLogout();
@@ -21,7 +21,7 @@ export function AccountMenu({ user }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" aria-label="Account menu" className="gap-2 px-1.5" />}
+        render={<Button variant="ghost" aria-label="Account menu" className="tone-yellow gap-2 px-1.5 transition-calm hover:bg-tone-soft focus-visible:ring-ring aria-expanded:bg-tone-soft" />}
       >
         <span className="grid size-8 place-items-center rounded-full bg-primary font-bold text-primary-foreground uppercase">
           {user.name.charAt(0)}
