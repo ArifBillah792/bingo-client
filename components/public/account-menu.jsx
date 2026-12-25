@@ -16,7 +16,7 @@ import { useLogout } from "@/lib/use-logout";
 const itemClass = "tone-yellow h-10 cursor-pointer gap-2 px-2 transition-calm focus:bg-tone-soft active:bg-tone";
 
 export function AccountMenu({ user }) {
-  const { logout, pending, failed } = useLogout();
+  const { logout, pending } = useLogout();
 
   return (
     <DropdownMenu>
@@ -44,15 +44,9 @@ export function AccountMenu({ user }) {
           <UserRound /> Profile
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        {/* The menu stays open, so an error message can be seen */}
-        <DropdownMenuItem className={itemClass} onClick={logout} disabled={pending} closeOnClick={false}>
+        <DropdownMenuItem className={itemClass} onClick={logout} disabled={pending}>
           <LogOut /> {pending ? "Logging out..." : "Logout"}
         </DropdownMenuItem>
-        {failed && (
-          <p role="alert" className="px-2 py-1.5 text-sm text-destructive">
-            Could not log you out. Please try again.
-          </p>
-        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

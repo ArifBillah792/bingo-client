@@ -33,6 +33,7 @@ export function RoadSteps({ steps }) {
 
   // Puts the truck on the road and lights the steps it has passed
   function drive(value) {
+    if (!roadRef.current) return; // the page is closing, and the road is already gone
     const part = Math.min(Math.max(value, 0), 1);
     const width = roadRef.current.clientWidth; // 0 when the big road is hidden
 

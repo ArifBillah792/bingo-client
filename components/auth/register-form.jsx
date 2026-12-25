@@ -4,24 +4,22 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { FormField } from "@/components/auth/form-field";
-import { FormMessage } from "@/components/auth/form-message";
 import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
-import { authClient } from "@/lib/auth-client";
+import { authClient, callAuth } from "@/lib/auth-client";
 import { registerSchema } from "@/lib/auth-schemas";
 import { primaryButton } from "@/lib/button-states";
 import { getLandingPath } from "@/lib/roles";
+import { saveToast, showError } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 export function RegisterForm({ next }) {
   const router = useRouter();
   const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState(null);
   const [pending, setPending] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setMessage(null);
 
     const values = Object.fromEntries(new FormData(event.currentTarget));
     const result = registerSchema.safeParse(values);
@@ -34,14 +32,16 @@ export function RegisterForm({ next }) {
 
     try {
       // Better Auth also logs the new user in
-      const { error } = await authClient.signUp.email(result.data);
-      if (error) throw new Error(error.message || "Could not create your account. Please try again.");
+      await callAuth(
+        authClient.signUp.email(result.data),
+        "Could not create your account. Please try again."
+      );
 
-      setMessage({ type: "success", text: "Account created. Opening your page..." });
+      saveToast("Your account was created. Welcome to BinGo!"); // the dashboard shows it
       // Public sign-up always creates a customer
       router.replace(getLandingPath("customer", next));
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      showError(error);
       setPending(false);
     }
   }
@@ -50,7 +50,6 @@ export function RegisterForm({ next }) {
   // submitted before JavaScript has loaded
   return (
     <form method="post" onSubmit={handleSubmit} noValidate className="space-y-5">
-      <FormMessage message={message} />
       <FormField name="name" label="Full name" autoComplete="name" error={errors.name?.[0]} />
       <FormField
         name="email"

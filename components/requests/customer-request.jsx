@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
-import { FormMessage } from "@/components/auth/form-message";
 import { PaymentSection } from "@/components/payments/payment-section";
 import { RequestDetails, RequestLoadState } from "@/components/requests/request-details";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 import { isBeforeCollection } from "@/lib/request-status";
+import { showSuccess } from "@/lib/toast";
 import { useRequest } from "@/lib/use-request";
 
 const listPath = "/dashboard/requests";
@@ -15,7 +15,6 @@ const listPath = "/dashboard/requests";
 export function CustomerRequest({ id }) {
   const { request, setRequest, error, reload } = useRequest(`/requests/${id}`);
   const [confirming, setConfirming] = useState(false);
-  const [message, setMessage] = useState(null);
 
   if (!request) return <RequestLoadState error={error} onRetry={reload} listPath={listPath} />;
 
@@ -23,7 +22,7 @@ export function CustomerRequest({ id }) {
     const { data } = await apiFetch(`/requests/${id}/cancel`, { method: "PATCH" });
     setRequest(data);
     setConfirming(false);
-    setMessage({ type: "success", text: "Your request was cancelled." });
+    showSuccess("Your request was cancelled.");
   }
 
   // The status may have changed while the dialog was open, so load it again
@@ -34,9 +33,6 @@ export function CustomerRequest({ id }) {
 
   return (
     <>
-      <div className="mb-5 empty:hidden">
-        <FormMessage message={message} />
-      </div>
       <RequestDetails
         request={request}
         listPath={listPath}

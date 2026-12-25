@@ -4,12 +4,14 @@ import { NotificationBell } from "@/components/dashboard/notification-bell";
 import { SidebarNav } from "@/components/dashboard/sidebar-nav";
 import { Logo } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
+import { SavedToast } from "@/components/saved-toast";
 
 // Frame of all three dashboards: sidebar, top bar and page content.
 // The role decides which links are shown.
 export function DashboardShell({ user, children }) {
   return (
     <div className="flex flex-1">
+      <SavedToast />
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-6 overflow-y-auto border-r bg-card p-4 lg:flex">
         <Link href="/" className="px-3 pt-1">
           <Logo />

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
-import { FormMessage } from "@/components/auth/form-message";
 import { CollectDialog, FeeDialog, ScheduleDialog } from "@/components/requests/operator-dialogs";
 import { RecyclingDialog } from "@/components/requests/recycling-dialog";
 import {
@@ -15,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 import { formatWeight } from "@/lib/format";
 import { getRecyclingRows } from "@/lib/recycling";
+import { showSuccess } from "@/lib/toast";
 import { useRequest } from "@/lib/use-request";
 
 const listPath = "/operator/requests";
@@ -69,22 +69,13 @@ export function OperatorRequest({ id }) {
   const { request, setRequest, error, reload } = useRequest(`/operator/requests/${id}`);
   const [isOpen, setIsOpen] = useState(false);
   const [recyclingItem, setRecyclingItem] = useState(null); // the category that is being recorded
-  const [message, setMessage] = useState(null);
 
   if (!request) return <RequestLoadState error={error} onRetry={reload} listPath={listPath} />;
 
   const { status } = request;
   const nextStep = nextSteps[status];
 
-  function openDialog() {
-    setMessage(null);
-    setIsOpen(true);
-  }
-
-  function openRecycling(item) {
-    setMessage(null);
-    setRecyclingItem(item);
-  }
+  const openDialog = () => setIsOpen(true);
 
   // The status may have changed while the dialog was open, so load it again
   function closeDialog() {
@@ -93,13 +84,13 @@ export function OperatorRequest({ id }) {
     reload();
   }
 
-  // Every action works the same way. If it fails, the dialog shows the error.
+  // Every action works the same way. If it fails, the dialog shows a toast and stays open.
   async function send(method, path, body, text) {
     const { data } = await apiFetch(path, { method, body: JSON.stringify(body) });
     setRequest(data);
     setIsOpen(false);
     setRecyclingItem(null);
-    setMessage({ type: "success", text });
+    showSuccess(text);
   }
 
   const runAction = (action, body, text) =>
@@ -107,9 +98,6 @@ export function OperatorRequest({ id }) {
 
   return (
     <>
-      <div className="mb-5 empty:hidden">
-        <FormMessage message={message} />
-      </div>
       <RequestDetails request={request} listPath={listPath}>
         {nextStep && (
           <Section title="Next step">
@@ -120,7 +108,7 @@ export function OperatorRequest({ id }) {
           </Section>
         )}
         {status === "PAID" && (
-          <RecyclingStep request={request} onRecord={openRecycling} onComplete={openDialog} />
+          <RecyclingStep request={request} onRecord={setRecyclingItem} onComplete={openDialog} />
         )}
         <CustomerSection customer={request.customer} />
       </RequestDetails>

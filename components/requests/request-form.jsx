@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
-import { FormMessage } from "@/components/auth/form-message";
 import { Truck } from "@/components/illustrations/truck";
 import { LinkButton } from "@/components/link-button";
 import {
@@ -17,6 +16,7 @@ import { apiFetch } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import { getTotalFee, minPayment } from "@/lib/pickup";
 import { phoneSchema, pickupSchema, quantitySchema } from "@/lib/request-schemas";
+import { showError, showSuccess } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 const steps = ["Choose waste", "Weight", "Pickup", "Review"];
@@ -59,14 +59,15 @@ function Progress({ step }) {
   );
 }
 
+// The toast says that it was sent. This says what happens next.
 function RequestSent({ request, onRestart }) {
   return (
-    <div role="status" className="flex flex-col items-center rounded-xl border bg-card px-6 py-10 text-center">
+    <div className="flex flex-col items-center rounded-xl border bg-card px-6 py-10 text-center">
       <Truck className="w-48" />
-      <h1 className="mt-6 text-2xl font-bold">Your request was sent</h1>
+      <h1 className="mt-6 text-2xl font-bold">{request.requestNumber}</h1>
       <p className="mt-2 max-w-md text-muted-foreground">
-        Your request number is <strong className="text-foreground">{request.requestNumber}</strong> and
-        the estimated fee is {formatPrice(request.estimatedFee)}. Our team will check it next.
+        This is your request number. The estimated fee is {formatPrice(request.estimatedFee)}. Our
+        team will check the request next.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <LinkButton href={`/dashboard/requests/${request._id}`}>View request</LinkButton>
@@ -87,7 +88,6 @@ export function RequestForm({ categories, areas, needsPhone }) {
   const [pickup, setPickup] = useState(emptyPickup);
   const [phone, setPhone] = useState("");
   const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState(null);
   const [uploadCount, setUploadCount] = useState(0); // images that are uploading now
   const [sending, setSending] = useState(false);
   const [sentRequest, setSentRequest] = useState(null);
@@ -98,7 +98,6 @@ export function RequestForm({ categories, areas, needsPhone }) {
     .map((category) => ({ category, ...emptyQuantity, ...quantities[category._id] }));
 
   function toggleCategory(id) {
-    setMessage(null);
     setSelectedIds((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]));
   }
 
@@ -108,7 +107,6 @@ export function RequestForm({ categories, areas, needsPhone }) {
 
   function goTo(newStep) {
     setErrors({});
-    setMessage(null);
     setStep(newStep);
     window.scrollTo({ top: 0 });
   }
@@ -117,7 +115,7 @@ export function RequestForm({ categories, areas, needsPhone }) {
   function checkStep() {
     let newErrors = {};
     if (step === 0 && items.length === 0) {
-      setMessage({ type: "error", text: "Choose at least one category" });
+      showError("Choose at least one category");
       return false;
     }
     if (step === 1) {
@@ -133,10 +131,9 @@ export function RequestForm({ categories, areas, needsPhone }) {
       );
       if (Object.keys(newErrors).length === 0 && fee < minPayment) {
         setErrors({});
-        setMessage({
-          type: "error",
-          text: `The estimated fee is ${formatPrice(fee)}, but an online payment must be at least ${formatPrice(minPayment)}. Add more waste to continue.`,
-        });
+        showError(
+          `The estimated fee is ${formatPrice(fee)}, but an online payment must be at least ${formatPrice(minPayment)}. Add more waste to continue.`
+        );
         return false;
       }
     }
@@ -155,7 +152,6 @@ export function RequestForm({ categories, areas, needsPhone }) {
   }
 
   async function sendRequest() {
-    setMessage(null);
     setSending(true);
     try {
       if (needsPhone) {
@@ -173,10 +169,11 @@ export function RequestForm({ categories, areas, needsPhone }) {
         }),
       });
       setSentRequest(data);
+      showSuccess("Your request was sent.");
       window.scrollTo({ top: 0 });
       router.refresh(); // the phone number is saved now, so do not ask for it again
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      showError(error);
     } finally {
       setSending(false);
     }
@@ -184,7 +181,6 @@ export function RequestForm({ categories, areas, needsPhone }) {
 
   function handleSubmit(event) {
     event.preventDefault();
-    setMessage(null);
     if (!checkStep()) return;
     if (step < 3) goTo(step + 1);
     else sendRequest();
@@ -230,8 +226,6 @@ export function RequestForm({ categories, areas, needsPhone }) {
         />
       )}
       {step === 3 && <ReviewStep items={items} pickup={pickup} area={area} />}
-
-      <FormMessage message={message} />
 
       <div className="flex justify-between gap-3">
         <Button

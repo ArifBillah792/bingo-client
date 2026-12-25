@@ -5,24 +5,22 @@ import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { ImageField } from "@/components/admin/image-field";
 import { FormField } from "@/components/auth/form-field";
-import { FormMessage } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api";
 import { profileSchema } from "@/lib/request-schemas";
+import { showError, showSuccess } from "@/lib/toast";
 import { useCurrentUser } from "@/lib/use-current-user";
 
 export function ProfileForm({ user }) {
   const router = useRouter();
   const { refetch } = useCurrentUser();
   const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setMessage(null);
 
     const result = profileSchema.safeParse(Object.fromEntries(new FormData(event.currentTarget)));
     if (!result.success) {
@@ -38,11 +36,11 @@ export function ProfileForm({ user }) {
 
     try {
       await apiFetch("/me", { method: "PATCH", body: JSON.stringify(values) });
-      setMessage({ type: "success", text: "Your profile was saved." });
+      showSuccess("Your profile was saved.");
       router.refresh(); // the top bar shows the new name
       refetch(); // so does the menu on the public pages
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      showError(error);
     } finally {
       setSaving(false);
     }
@@ -54,7 +52,6 @@ export function ProfileForm({ user }) {
       <Card className="mt-6 max-w-2xl">
         <CardContent className="py-2">
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
-            <FormMessage message={message} />
             <ImageField
               name="image"
               label="Photo (optional)"

@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 import { ImageField } from "@/components/admin/image-field";
-import { NativeSelect } from "@/components/admin/native-select";
+import { SelectField } from "@/components/admin/select-field";
 import { TextareaField } from "@/components/admin/textarea-field";
 import { FormField } from "@/components/auth/form-field";
 import { ActionDialog } from "@/components/requests/action-dialog";
-import { Label } from "@/components/ui/label";
 import { formatPrice, formatWeight } from "@/lib/format";
 import { getItemFee, getToday, getTotalFee, isSlotOver, minPayment, pickupSlots } from "@/lib/pickup";
 import { actualWeightSchema, scheduleSchema } from "@/lib/request-schemas";
@@ -22,29 +21,29 @@ export function ScheduleDialog({ pickup, onSave, onClose }) {
       title="Confirm pickup date"
       description="The customer will see this date. You cannot change it later."
       submitLabel="Confirm date"
-      onSubmit={(values) => {
-        const result = scheduleSchema.safeParse(values);
-        if (!result.success) throw new Error(result.error.issues[0].message);
-        return onSave(result.data);
-      }}
+      schema={scheduleSchema}
+      onSubmit={onSave}
       onClose={onClose}
     >
-      <FormField
-        name="date"
-        label="Pickup date"
-        type="date"
-        min={getToday()}
-        defaultValue={isPast ? "" : pickup.preferredDate}
-      />
-      <div className="space-y-2">
-        <Label htmlFor="slot">Time slot</Label>
-        <NativeSelect
-          id="slot"
-          name="slot"
-          defaultValue={pickup.preferredSlot}
-          options={pickupSlots.map((slot) => [slot, slot])}
-        />
-      </div>
+      {(errors) => (
+        <>
+          <FormField
+            name="date"
+            label="Pickup date"
+            type="date"
+            min={getToday()}
+            defaultValue={isPast ? "" : pickup.preferredDate}
+            error={errors.date?.[0]}
+          />
+          <SelectField
+            name="slot"
+            label="Time slot"
+            defaultValue={pickup.preferredSlot}
+            options={pickupSlots.map((slot) => [slot, slot])}
+            error={errors.slot?.[0]}
+          />
+        </>
+      )}
     </ActionDialog>
   );
 }
@@ -71,7 +70,7 @@ export function CollectDialog({ items, onSave, onClose }) {
     });
     setErrors(newErrors);
 
-    if (Object.keys(newErrors).length > 0) throw new Error("Check the weights above");
+    if (Object.keys(newErrors).length > 0) return false; // the errors are under the fields
     if (cleanWeights.every((item) => item.actualWeight === 0)) {
       throw new Error("The total weight must be above 0");
     }

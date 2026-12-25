@@ -1,10 +1,9 @@
 import { ImageField } from "@/components/admin/image-field";
-import { NativeSelect } from "@/components/admin/native-select";
+import { SelectField } from "@/components/admin/select-field";
 import { TextareaField } from "@/components/admin/textarea-field";
 import { FormField } from "@/components/auth/form-field";
 import { CategoryImage } from "@/components/public/category-image";
 import { Rows, Section } from "@/components/requests/request-details";
-import { Label } from "@/components/ui/label";
 import { formatDay, formatPrice, formatWeight } from "@/lib/format";
 import { getItemFee, getToday, getTotalFee, pickupSlots } from "@/lib/pickup";
 
@@ -88,25 +87,6 @@ export function QuantityStep({ items, errors, onChange, onUploading }) {
           </Section>
         );
       })}
-    </div>
-  );
-}
-
-function SelectField({ name, label, error, ...selectProps }) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={name}>{label}</Label>
-      <NativeSelect
-        id={name}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${name}-error` : undefined}
-        {...selectProps}
-      />
-      {error && (
-        <p id={`${name}-error`} className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
     </div>
   );
 }

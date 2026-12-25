@@ -1,30 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { FormField } from "@/components/auth/form-field";
-import { FormMessage } from "@/components/auth/form-message";
 import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
-import { authClient } from "@/lib/auth-client";
+import { authClient, callAuth } from "@/lib/auth-client";
 import { loginSchema } from "@/lib/auth-schemas";
 import { primaryButton } from "@/lib/button-states";
-import { getLandingPath } from "@/lib/roles";
+import { getLandingPath, withNext } from "@/lib/roles";
+import { saveToast, showError } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 export function LoginForm({ initialError, next }) {
   const router = useRouter();
   const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState(
-    initialError ? { type: "error", text: initialError } : null
-  );
   const [pending, setPending] = useState(false);
+
+  // For example "Your session has ended", from /login?error=...
+  useEffect(() => {
+    if (!initialError) return;
+    showError(initialError);
+    // Take the error out of the address, so a reload does not show it again
+    window.history.replaceState(null, "", withNext("/login", next));
+  }, [initialError, next]);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setMessage(null);
 
     const values = Object.fromEntries(new FormData(event.currentTarget));
     const result = loginSchema.safeParse(values);
@@ -36,15 +40,14 @@ export function LoginForm({ initialError, next }) {
     setPending(true);
 
     try {
-      const { error } = await authClient.signIn.email(result.data);
-      if (error) throw new Error(error.message || "Could not log you in. Please try again.");
+      await callAuth(authClient.signIn.email(result.data), "Could not log you in. Please try again.");
 
       // Ask Express for the role, using the JWT
       const { data: user } = await apiFetch("/me");
-      setMessage({ type: "success", text: "Logged in. Opening your page..." });
+      saveToast("You are logged in."); // the dashboard shows it
       router.replace(getLandingPath(user.role, next));
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      showError(error);
       setPending(false);
     }
   }
@@ -53,7 +56,6 @@ export function LoginForm({ initialError, next }) {
   // submitted before JavaScript has loaded
   return (
     <form method="post" onSubmit={handleSubmit} noValidate className="space-y-5">
-      <FormMessage message={message} />
       <FormField
         name="email"
         label="Email"

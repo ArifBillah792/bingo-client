@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { z } from "zod";
 import { NativeSelect } from "@/components/admin/native-select";
-import { FormMessage } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
+import { showError } from "@/lib/toast";
 
 const statusOptions = [
   ["true", "Active"],
@@ -25,13 +25,11 @@ const statusOptions = [
 export function ResourceFormDialog({ resource, item, onClose, onSaved }) {
   const { path, singular, schema, editSchema, editText, Fields } = resource;
   const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setMessage(null);
 
     // Editing has no status field. Status changes from the table, which asks first.
     const formSchema = item ? (editSchema ?? schema.omit({ isActive: true })) : schema;
@@ -50,7 +48,7 @@ export function ResourceFormDialog({ resource, item, onClose, onSaved }) {
       });
       onSaved(`${result.data.name} was ${item ? "updated" : "created"}.`);
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      showError(error);
       setSaving(false);
     }
   }
@@ -69,7 +67,6 @@ export function ResourceFormDialog({ resource, item, onClose, onSaved }) {
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
-          <FormMessage message={message} />
           <Fields item={item} errors={errors} onUploading={setUploading} />
           {!item && (
             <div className="space-y-2">

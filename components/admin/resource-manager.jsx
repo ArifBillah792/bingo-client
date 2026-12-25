@@ -8,9 +8,9 @@ import { ListPagination } from "@/components/admin/list-pagination";
 import { ListToolbar } from "@/components/admin/list-toolbar";
 import { ResourceFormDialog } from "@/components/admin/resource-form-dialog";
 import { ResourceTable, TableSkeleton } from "@/components/admin/resource-table";
-import { FormMessage } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
+import { showError, showSuccess } from "@/lib/toast";
 import { useList } from "@/lib/use-list";
 
 // The whole admin page for one kind of item: list, form, details and confirmations.
@@ -19,20 +19,16 @@ export function ResourceManager({ resource }) {
   const { path, title, description, singular, plural } = resource;
   const list = useList(path);
   const [dialog, setDialog] = useState(null); // { type, item }
-  const [message, setMessage] = useState(null);
   const [busyId, setBusyId] = useState(null);
 
   const closeDialog = () => setDialog(null);
 
-  function openDialog(type, item) {
-    setMessage(null);
-    setDialog({ type, item });
-  }
+  const openDialog = (type, item) => setDialog({ type, item });
 
   // After every successful change: close, say what happened, load the list again
   function finish(text) {
     setDialog(null);
-    setMessage({ type: "success", text });
+    showSuccess(text);
     list.reload();
   }
 
@@ -53,12 +49,11 @@ export function ResourceManager({ resource }) {
     if (type !== "activate") return openDialog(type, item);
 
     // Activating is safe, so it needs no confirmation
-    setMessage(null);
     setBusyId(item._id);
     try {
       await setActive(item, true);
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      showError(error);
     } finally {
       setBusyId(null);
     }
@@ -78,7 +73,6 @@ export function ResourceManager({ resource }) {
         </Button>
       </div>
 
-      <FormMessage message={message} />
       <ListToolbar
         query={list.query}
         setFilter={list.setFilter}

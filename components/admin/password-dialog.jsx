@@ -7,13 +7,10 @@ import { apiFetch } from "@/lib/api";
 
 // An admin gives an operator a new temporary password. The old one is never shown.
 export function PasswordDialog({ item, onSaved, onClose }) {
-  async function handleSubmit(values) {
-    const result = newPasswordSchema.safeParse(values);
-    if (!result.success) throw new Error(result.error.issues[0].message);
-
+  async function handleSubmit({ password }) {
     await apiFetch(`/admin/operators/${item._id}/password`, {
       method: "PATCH",
-      body: JSON.stringify({ password: result.data.password }),
+      body: JSON.stringify({ password }),
     });
     onSaved(`${item.name} has a new password. Send it to them in a safe way.`);
   }
@@ -24,15 +21,26 @@ export function PasswordDialog({ item, onSaved, onClose }) {
       description="The old password stops working and the operator is logged out everywhere. This cannot be undone."
       submitLabel="Set new password"
       submitVariant="destructive"
+      schema={newPasswordSchema}
       onSubmit={handleSubmit}
       onClose={onClose}
     >
-      <PasswordField
-        label="New temporary password"
-        autoComplete="new-password"
-        placeholder="At least 8 characters"
-      />
-      <PasswordField name="repeat" label="Write it again" autoComplete="new-password" />
+      {(errors) => (
+        <>
+          <PasswordField
+            label="New temporary password"
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+            error={errors.password?.[0]}
+          />
+          <PasswordField
+            name="repeat"
+            label="Write it again"
+            autoComplete="new-password"
+            error={errors.repeat?.[0]}
+          />
+        </>
+      )}
     </ActionDialog>
   );
 }

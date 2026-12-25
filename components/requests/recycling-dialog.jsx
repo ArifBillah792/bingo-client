@@ -37,7 +37,7 @@ export function RecyclingDialog({ item, onSave, onClose }) {
     }
     setErrors(newErrors);
 
-    if (Object.keys(newErrors).length > 0) throw new Error("Check the weights above");
+    if (Object.keys(newErrors).length > 0) return false; // the errors are under the fields
     if (total !== item.actualWeight) {
       throw new Error(`The two weights together must be exactly ${formatWeight(item.actualWeight)}`);
     }

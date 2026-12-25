@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FormMessage } from "@/components/auth/form-message";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,30 +11,42 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { showError } from "@/lib/toast";
 
-// A small form in a dialog. onSubmit gets the form values, and an error stays in the dialog.
+// A small form in a dialog. onSubmit gets the form values. After an error the dialog stays open.
+// schema (optional): checks the values first. Then children is a function that gets the errors,
+// so each one can be shown under its field.
+// A form that checks its own fields returns false from onSubmit when one is wrong.
 export function ActionDialog({
   title,
   description,
   submitLabel,
   submitVariant,
   disabled = false,
+  schema,
   onSubmit,
   onClose,
   children,
 }) {
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState(null);
+  const [errors, setErrors] = useState({});
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget));
-    setMessage(null);
+    let values = Object.fromEntries(new FormData(event.currentTarget));
+    if (schema) {
+      const result = schema.safeParse(values);
+      setErrors(result.success ? {} : z.flattenError(result.error).fieldErrors);
+      if (!result.success) return;
+      values = result.data;
+    }
+
     setPending(true);
     try {
-      await onSubmit(values);
+      const saved = await onSubmit(values);
+      if (saved === false) setPending(false);
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      showError(error);
       setPending(false);
     }
   }
@@ -47,9 +59,7 @@ export function ActionDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
-          {children}
-          {/* Near the button, so it is visible in a long form too */}
-          <FormMessage message={message} />
+          {schema ? children(errors) : children}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
               Close

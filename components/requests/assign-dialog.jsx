@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { NativeSelect } from "@/components/admin/native-select";
+import { SelectField } from "@/components/admin/select-field";
 import { ActionDialog } from "@/components/requests/action-dialog";
-import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch } from "@/lib/api";
+import { assignSchema } from "@/lib/request-schemas";
 
 // Chooses an active operator. Used to approve a request and to change its operator.
 // currentId: the operator who already has the request, so they are left out of the list.
@@ -25,33 +25,31 @@ export function AssignDialog({ title, description, submitLabel, currentId, onAss
       description={description}
       submitLabel={submitLabel}
       disabled={!operators?.length}
-      onSubmit={({ operatorId }) => {
-        if (!operatorId) throw new Error("Choose an operator");
-        return onAssign(operatorId);
-      }}
+      schema={assignSchema}
+      onSubmit={({ operatorId }) => onAssign(operatorId)}
       onClose={onClose}
     >
-      {loadError ? (
-        <p role="alert" className="text-destructive">
-          {loadError}
-        </p>
-      ) : !operators ? (
-        <Skeleton className="h-11" />
-      ) : operators.length === 0 ? (
-        <p>There is no other active operator. Add or activate one on the Operators page.</p>
-      ) : (
-        <div className="space-y-2">
-          <Label htmlFor="operatorId">Operator</Label>
-          <NativeSelect
-            id="operatorId"
+      {(errors) =>
+        loadError ? (
+          <p role="alert" className="text-destructive">
+            {loadError}
+          </p>
+        ) : !operators ? (
+          <Skeleton className="h-11" />
+        ) : operators.length === 0 ? (
+          <p>There is no other active operator. Add or activate one on the Operators page.</p>
+        ) : (
+          <SelectField
             name="operatorId"
+            label="Operator"
+            error={errors.operatorId?.[0]}
             options={[
               ["", "Choose an operator"],
               ...operators.map((operator) => [operator._id, `${operator.name} (${operator.phone})`]),
             ]}
           />
-        </div>
-      )}
+        )
+      }
     </ActionDialog>
   );
 }

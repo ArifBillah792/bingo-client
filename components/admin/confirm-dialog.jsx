@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { FormMessage } from "@/components/auth/form-message";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -11,8 +10,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { showError } from "@/lib/toast";
 
-// Asks before a risky action. onConfirm does the work, and an error stays in the dialog.
+// Asks before a risky action. onConfirm does the work, and after an error the dialog stays open.
 export function ConfirmDialog({
   title,
   description,
@@ -22,15 +22,13 @@ export function ConfirmDialog({
   onClose,
 }) {
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState(null);
 
   async function handleConfirm() {
-    setMessage(null);
     setPending(true);
     try {
       await onConfirm();
     } catch (error) {
-      setMessage({ type: "error", text: error.message });
+      showError(error);
       setPending(false);
     }
   }
@@ -42,7 +40,6 @@ export function ConfirmDialog({
           <AlertDialogTitle className="text-lg break-words">{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
-        <FormMessage message={message} />
         <AlertDialogFooter>
           <Button variant="outline" onClick={onClose} disabled={pending}>
             {closeLabel}

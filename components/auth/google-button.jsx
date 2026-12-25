@@ -1,51 +1,54 @@
 "use client";
 
-import { useState } from "react";
-import { FormMessage } from "@/components/auth/form-message";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { authClient } from "@/lib/auth-client";
+import { authClient, callAuth } from "@/lib/auth-client";
 import { outlineButton } from "@/lib/button-states";
 import { withNext } from "@/lib/roles";
+import { clearSavedToast, saveToast, showError } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 export function GoogleButton({ next }) {
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState(null);
+
+  // Whoever sees this button is not logged in, so an old login message is wrong now.
+  // This happens when the user goes to Google and cancels there.
+  useEffect(clearSavedToast, []);
 
   async function handleClick() {
     setPending(true);
-    setMessage(null);
+    saveToast("You are logged in.");
     try {
       // On success this opens Google. Google then returns to Express, and
       // Express returns to /login, which redirects by role and next.
-      const { error } = await authClient.signIn.social({
-        provider: "google",
-        callbackURL: withNext("/login", next),
-        errorCallbackURL: withNext("/login", next),
-      });
-      if (error) throw error;
-    } catch {
-      setMessage({ type: "error", text: "Could not open Google login. Please try again." });
+      await callAuth(
+        authClient.signIn.social({
+          provider: "google",
+          callbackURL: withNext("/login", next),
+          errorCallbackURL: withNext("/login", next),
+        }),
+        "Could not open Google login. Please try again."
+      );
+    } catch (error) {
+      clearSavedToast();
+      showError(error);
     } finally {
       setPending(false);
     }
   }
 
   return (
-    <div className="space-y-3">
-      <Button
-        type="button"
-        variant="outline"
-        size="lg"
-        className={cn(outlineButton, "h-12 w-full bg-card text-base")}
-        onClick={handleClick}
-        disabled={pending}
-      >
-        <GoogleIcon />
-        Continue with Google
-      </Button>
-      <FormMessage message={message} />
-    </div>
+    <Button
+      type="button"
+      variant="outline"
+      size="lg"
+      className={cn(outlineButton, "h-12 w-full bg-card text-base")}
+      onClick={handleClick}
+      disabled={pending}
+    >
+      <GoogleIcon />
+      Continue with Google
+    </Button>
   );
 }
 

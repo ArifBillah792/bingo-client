@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { TextareaField } from "@/components/admin/textarea-field";
-import { FormMessage } from "@/components/auth/form-message";
 import { AdminPayments } from "@/components/payments/admin-payments";
 import { ActionDialog } from "@/components/requests/action-dialog";
 import { AssignDialog } from "@/components/requests/assign-dialog";
@@ -16,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 import { isBeforeCollection } from "@/lib/request-status";
 import { rejectSchema } from "@/lib/request-schemas";
+import { showSuccess } from "@/lib/toast";
 import { useRequest } from "@/lib/use-request";
 
 const listPath = "/admin/requests";
@@ -23,16 +23,10 @@ const listPath = "/admin/requests";
 export function AdminRequest({ id }) {
   const { request, setRequest, error, reload } = useRequest(`/admin/requests/${id}`);
   const [dialog, setDialog] = useState(null); // "approve", "reassign", "reject" or "cancel"
-  const [message, setMessage] = useState(null);
 
   if (!request) return <RequestLoadState error={error} onRetry={reload} listPath={listPath} />;
 
   const { status } = request;
-
-  function openDialog(type) {
-    setMessage(null);
-    setDialog(type);
-  }
 
   // The status may have changed while the dialog was open, so load it again
   function closeDialog() {
@@ -40,7 +34,7 @@ export function AdminRequest({ id }) {
     reload();
   }
 
-  // Every action works the same way. If it fails, the dialog shows the error.
+  // Every action works the same way. If it fails, the dialog shows a toast and stays open.
   async function runAction(action, body, text) {
     const { data } = await apiFetch(`/admin/requests/${id}/${action}`, {
       method: "PATCH",
@@ -48,22 +42,22 @@ export function AdminRequest({ id }) {
     });
     setRequest(data);
     setDialog(null);
-    setMessage({ type: "success", text });
+    showSuccess(text);
   }
 
   const actions = isBeforeCollection(status) && (
     <>
       {status === "REQUESTED" ? (
-        <Button onClick={() => openDialog("approve")}>Approve</Button>
+        <Button onClick={() => setDialog("approve")}>Approve</Button>
       ) : (
-        <Button variant="outline" onClick={() => openDialog("reassign")}>
+        <Button variant="outline" onClick={() => setDialog("reassign")}>
           Change operator
         </Button>
       )}
-      <Button variant="destructive" onClick={() => openDialog("reject")}>
+      <Button variant="destructive" onClick={() => setDialog("reject")}>
         Reject
       </Button>
-      <Button variant="destructive" onClick={() => openDialog("cancel")}>
+      <Button variant="destructive" onClick={() => setDialog("cancel")}>
         Cancel request
       </Button>
     </>
@@ -71,9 +65,6 @@ export function AdminRequest({ id }) {
 
   return (
     <>
-      <div className="mb-5 empty:hidden">
-        <FormMessage message={message} />
-      </div>
       <RequestDetails request={request} listPath={listPath} actions={actions}>
         <CustomerSection customer={request.customer} />
         {/* finalFee exists only after collection. Before that nobody can pay. */}
@@ -109,14 +100,13 @@ export function AdminRequest({ id }) {
           description="The customer will see your reason. This cannot be undone."
           submitLabel="Reject request"
           submitVariant="destructive"
-          onSubmit={(values) => {
-            const result = rejectSchema.safeParse(values);
-            if (!result.success) throw new Error(result.error.issues[0].message);
-            return runAction("reject", result.data, "The request was rejected.");
-          }}
+          schema={rejectSchema}
+          onSubmit={(values) => runAction("reject", values, "The request was rejected.")}
           onClose={closeDialog}
         >
-          <TextareaField name="reason" label="Reason" maxLength={500} />
+          {(errors) => (
+            <TextareaField name="reason" label="Reason" maxLength={500} error={errors.reason?.[0]} />
+          )}
         </ActionDialog>
       )}
       {dialog === "cancel" && (
