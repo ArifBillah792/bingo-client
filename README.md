@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# BinGo client
 
-## Getting Started
+The website of BinGo, a smart waste collection and recycling platform for homes and businesses. Customers request a pickup, operators collect and sort the waste, and admins manage everything.
 
-First, run the development server:
+- Live website: https://bingo-client-iota.vercel.app
+- Live API: https://bingo-server-two.vercel.app
+- Server repository: https://github.com/ArifBillah792/bingo-server
+
+## Features
+
+- **Public pages:** home, about, services and waste categories, with categories, prices and areas from the database.
+- **Login:** email and password or Google. Each role has its own protected dashboard.
+- **Customer:** request a pickup in four steps, follow its status, cancel it before collection, pay online with SSLCommerz, and see payments and the recycling summary.
+- **Operator:** confirm the pickup date, record the real weights, confirm the final fee, and record how the waste was sorted.
+- **Admin:** manage categories, operators, areas, recycling centers and requests, with charts for waste, revenue and recycling.
+- **AI assistant:** answers questions about waste, recycling and how BinGo works.
+- Search, filters, sorting and pagination in the lists, in-app notifications, and custom error pages. It works on phones, tablets and computers.
+
+## Tech stack
+
+Next.js (App Router), React, JavaScript, Tailwind CSS, shadcn/ui, Motion, Recharts, Better Auth client, Zod.
+
+## Run it on your computer
+
+You need Node.js 20.9 or newer, and the [server](https://github.com/ArifBillah792/bingo-server) running on port 5000.
+
+```bash
+git clone https://github.com/ArifBillah792/bingo-client.git
+cd bingo-client
+npm install
+```
+
+Copy `.env.example` to `.env.local`, then start the website:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+Other commands: `npm run lint` checks the code, `npm run build` makes the production version, and `npm start` runs that version.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment variables
 
-## Learn More
+| Name | What it is |
+|---|---|
+| `API_URL` | Address of the Express server. Next.js forwards every `/api` request to it. |
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`API_URL` is also used by `npm run build`, so set it before building.
