@@ -39,7 +39,7 @@ function getResult({ status, isCancelled, failureReason }) {
       icon: Clock,
       color: "text-foreground",
       title: "Our team is checking this payment",
-      text: "The gateway received your money, but we could not match it to the fee. Please contact us with the transaction ID before you pay again.",
+      text: "Thank you, we received your money. We need to check this payment before we can confirm it. Please do not pay again.",
     };
   }
   return {
@@ -68,7 +68,10 @@ function PaymentResult({ payment, setPayment }) {
   const [checking, setChecking] = useState(false);
 
   const { icon: Icon, color, title, text } = getResult(payment);
-  const canRetry = payment.status === "FAILED" && request?.status === "AWAITING_PAYMENT";
+  const isUnpaid = payment.status === "FAILED" && request?.status === "AWAITING_PAYMENT";
+  // This payment failed, but another payment for the same request is in review
+  const isOtherInReview = isUnpaid && request.isPaymentInReview;
+  const canRetry = isUnpaid && !isOtherInReview;
 
   async function checkAgain() {
     setChecking(true);
@@ -93,6 +96,11 @@ function PaymentResult({ payment, setPayment }) {
         <Icon aria-hidden="true" className={cn("size-14", color)} />
         <h1 className="mt-4 text-2xl font-bold">{title}</h1>
         <p className="mt-2 max-w-md wrap-anywhere text-muted-foreground">{text}</p>
+        {isOtherInReview && (
+          <p className="mt-2 max-w-md">
+            Our team is checking another payment for this request. Please do not pay again.
+          </p>
+        )}
       </div>
 
       <div className="flex flex-wrap items-start justify-center gap-3">

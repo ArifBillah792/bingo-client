@@ -2,7 +2,11 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { CategoryImage } from "@/components/public/category-image";
 import { RecyclingSummary } from "@/components/requests/recycling-summary";
-import { PaymentStatusBadge, RequestStatusBadge } from "@/components/requests/status-badges";
+import {
+  PaymentStatusBadge,
+  RequestStatusBadge,
+  TransactionStatusBadge,
+} from "@/components/requests/status-badges";
 import { StatusTimeline } from "@/components/requests/status-timeline";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -215,7 +219,15 @@ export function RequestDetails({ request, listPath, actions, children }) {
                   "Final fee",
                   request.finalFee === undefined ? "After weighing" : formatPrice(request.finalFee),
                 ],
-                ["Payment", <PaymentStatusBadge key="payment" status={request.paymentStatus} />],
+                [
+                  "Payment",
+                  // Only the customer's page gets isPaymentInReview from the server
+                  request.isPaymentInReview ? (
+                    <TransactionStatusBadge key="payment" status="REVIEW" />
+                  ) : (
+                    <PaymentStatusBadge key="payment" status={request.paymentStatus} />
+                  ),
+                ],
                 ["Collection", <RequestStatusBadge key="status" status={request.status} />],
               ]}
             />

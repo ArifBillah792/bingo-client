@@ -9,8 +9,13 @@ const texts = {
   FAILED: "Your last payment was not completed. You can try again.",
 };
 
+const reviewText =
+  "Thank you, we received a payment for this request and our team is checking it. Please do not pay again.";
+
 // On the customer's request page, only while the request waits for the payment
 export function PaymentSection({ request }) {
+  const { isPaymentInReview, paymentStatus } = request;
+
   return (
     <Section title="Payment">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -18,15 +23,19 @@ export function PaymentSection({ request }) {
           <p className="font-heading text-2xl font-bold tabular-nums">
             {formatPrice(request.finalFee)}
           </p>
-          <p className="mt-1 text-sm text-muted-foreground">{texts[request.paymentStatus]}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {isPaymentInReview ? reviewText : texts[paymentStatus]}
+          </p>
           <Link href="/dashboard/payments" className="mt-1 inline-block text-sm text-primary hover:underline">
             See your payments
           </Link>
         </div>
-        <PayButton
-          requestId={request._id}
-          label={request.paymentStatus === "UNPAID" ? "Pay now" : "Pay again"}
-        />
+        {!isPaymentInReview && (
+          <PayButton
+            requestId={request._id}
+            label={paymentStatus === "UNPAID" ? "Pay now" : "Pay again"}
+          />
+        )}
       </div>
     </Section>
   );

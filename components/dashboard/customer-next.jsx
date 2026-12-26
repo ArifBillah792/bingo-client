@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 function getPaymentText({ requestNumber, paymentStatus, finalFee, isPaymentInReview }) {
   const fee = formatPrice(finalFee);
   if (isPaymentInReview) {
-    return `Our team is checking your payment for ${requestNumber}. You do not need to pay again now.`;
+    return `Our team is checking your payment for ${requestNumber}. Please do not pay again.`;
   }
   if (paymentStatus === "PENDING") {
     return `We have no result yet for your payment of ${fee} for ${requestNumber}. If you did not finish it, pay again.`;
