@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { UserAvatar } from "@/components/user-avatar";
 import { dashboardPaths, profilePaths } from "@/lib/roles";
 import { useLogout } from "@/lib/use-logout";
 
@@ -23,9 +24,7 @@ export function AccountMenu({ user }) {
       <DropdownMenuTrigger
         render={<Button variant="ghost" aria-label="Account menu" className="tone-yellow gap-2 px-1.5 transition-calm hover:bg-tone-soft focus-visible:ring-ring aria-expanded:bg-tone-soft" />}
       >
-        <span className="grid size-8 place-items-center rounded-full bg-primary font-bold text-primary-foreground uppercase">
-          {user.name.charAt(0)}
-        </span>
+        <UserAvatar user={user} />
         <span className="hidden max-w-32 truncate sm:inline">{user.name}</span>
         <ChevronDown />
       </DropdownMenuTrigger>

@@ -5,6 +5,7 @@ import { SidebarNav } from "@/components/dashboard/sidebar-nav";
 import { Logo } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
 import { SavedToast } from "@/components/saved-toast";
+import { UserAvatar } from "@/components/user-avatar";
 
 // Frame of all three dashboards: sidebar, top bar and page content.
 // The role decides which links are shown.
@@ -27,6 +28,7 @@ export function DashboardShell({ user, children }) {
             <p className="truncate text-sm font-medium">{user.name}</p>
             <p className="text-xs text-muted-foreground capitalize">{user.role}</p>
           </div>
+          <UserAvatar user={user} />
           <NotificationBell />
           <LogoutButton />
         </header>

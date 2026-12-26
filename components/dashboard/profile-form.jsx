@@ -37,7 +37,7 @@ export function ProfileForm({ user }) {
     try {
       await apiFetch("/me", { method: "PATCH", body: JSON.stringify(values) });
       showSuccess("Your profile was saved.");
-      router.refresh(); // the top bar shows the new name
+      router.refresh(); // the top bar shows the new name and photo
       refetch(); // so does the menu on the public pages
     } catch (error) {
       showError(error);
