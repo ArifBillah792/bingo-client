@@ -1,29 +1,29 @@
-import Link from "next/link";
-import { ShieldAlert } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { redirect } from "next/navigation";
+import { ErrorPage } from "@/components/error-page";
+import { LinkButton } from "@/components/link-button";
+import { outlineButton, primaryButton } from "@/lib/button-states";
 import { dashboardPaths } from "@/lib/roles";
 import { getUser } from "@/lib/session";
 
 export const metadata = { title: "Access denied" };
 
+// lib/session.js sends a user here who opens a page of another role
 export default async function AccessDeniedPage() {
   const user = await getUser();
+  if (!user) redirect("/unauthorized");
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center">
-      <span className="grid size-16 place-items-center rounded-full bg-accent text-accent-foreground">
-        <ShieldAlert className="size-8" />
-      </span>
-      <h1 className="mt-6 text-3xl font-bold">Access denied</h1>
-      <p className="mt-2 max-w-sm text-muted-foreground">
-        Your account does not have permission to open that page.
-      </p>
-      <Link
-        href={user ? dashboardPaths[user.role] : "/login"}
-        className={buttonVariants({ size: "lg", className: "mt-6" })}
-      >
-        {user ? "Go to my dashboard" : "Log in"}
-      </Link>
-    </main>
+    <ErrorPage
+      code="403"
+      title="This stop is not on your route"
+      text={`You are logged in as ${user.role === "customer" ? "a" : "an"} ${user.role}, and this account cannot open that page.`}
+    >
+      <LinkButton href={dashboardPaths[user.role]} size="lg" className={primaryButton}>
+        Go to my dashboard
+      </LinkButton>
+      <LinkButton href="/" variant="outline" size="lg" className={outlineButton}>
+        Go to home page
+      </LinkButton>
+    </ErrorPage>
   );
 }
